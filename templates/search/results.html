@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+    <div class="card">
+        <h2>Search Results</h2>
+        
+        {% if query %}
+        <p style="color: #94a3b8; margin-bottom: 30px;">
+            Showing results for "<strong>{{ query }}</strong>" in {{ search_type }}
+        </p>
+        {% endif %}
+
+        <!-- Search Form -->
+        <form method="GET" class="responsive-grid" style="margin-bottom: 30px; grid-template-columns: 1fr auto;">
+            {{ form.hidden_tag() }}
+            <div>
+                {{ form.query(class="form-control", placeholder="Search...", value=query) }}
+                {% if form.query.errors %}
+                    {% for error in form.query.errors %}
+                        <span class="form-error">{{ error }}</span>
+                    {% endfor %}
+                {% endif %}
+            </div>
+            <div>
+                {{ form.search_type(class="form-control") }}
+                <button type="submit" class="btn">Search</button>
+            </div>
+        </form>
+
+        {% if results %}
+            <!-- Courses Results -->
+            {% if results.courses %}
+            <div style="margin-bottom: 40px;">
+                <h3 style="color: #3b82f6; margin-bottom: 20px;">Courses ({{ results.courses|length }})</h3>
+                <div class="responsive-grid">
+                    {% for course in results.courses %}
+                    <div class="card" style="background: #1e293b; padding: 20px; border-radius: 12px;">
+                        <h4 style="margin: 0 0 10px 0; color: white;">{{ course.title }}</h4>
+                        <p style="color: #94a3b8; margin-bottom: 15px; line-height: 1.5;">
+                            {{ course.description[:150] }}{% if course.description|length > 150 %}...{% endif %}
+                        </p>
+                        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                            <span style="color: #6b7280; font-size: 14px;">
+                                {{ course.difficulty_level|title }} • {{ course.duration_hours }}h
+                            </span>
+                            <a href="/course/{{ course.id }}" class="btn" style="padding: 8px 16px; font-size: 14px;">View Course</a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Modules Results -->
+            {% if results.modules %}
+            <div style="margin-bottom: 40px;">
+                <h3 style="color: #3b82f6; margin-bottom: 20px;">Modules ({{ results.modules|length }})</h3>
+                <div class="responsive-grid">
+                    {% for module in results.modules %}
+                    <div class="card" style="background: #1e293b; padding: 20px; border-radius: 12px;">
+                        <h4 style="margin: 0 0 10px 0; color: white;">{{ module.title }}</h4>
+                        <p style="color: #94a3b8; margin-bottom: 15px; line-height: 1.5;">
+                            {{ module.description[:150] }}{% if module.description|length > 150 %}...{% endif %}
+                        </p>
+                        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                            <span style="color: #6b7280; font-size: 14px;">
+                                Course: {{ module.course.title }}
+                            </span>
+                            <a href="/course/{{ module.course.id }}" class="btn" style="padding: 8px 16px; font-size: 14px;">View Module</a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Lessons Results -->
+            {% if results.lessons %}
+            <div style="margin-bottom: 40px;">
+                <h3 style="color: #3b82f6; margin-bottom: 20px;">Lessons ({{ results.lessons|length }})</h3>
+                <div class="responsive-grid">
+                    {% for lesson in results.lessons %}
+                    <div class="card" style="background: #1e293b; padding: 20px; border-radius: 12px;">
+                        <h4 style="margin: 0 0 10px 0; color: white;">{{ lesson.title }}</h4>
+                        <p style="color: #94a3b8; margin-bottom: 15px; line-height: 1.5;">
+                            {{ lesson.content[:150] }}{% if lesson.content|length > 150 %}...{% endif %}
+                        </p>
+                        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                            <span style="color: #6b7280; font-size: 14px;">
+                                {{ lesson.duration }}min • {{ lesson.module.title }}
+                            </span>
+                            <a href="/lesson/{{ lesson.id }}" class="btn" style="padding: 8px 16px; font-size: 14px;">View Lesson</a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+        {% elif query %}
+            <div style="text-align: center; padding: 60px 20px; background: #1e293b; border-radius: 12px;">
+                <div style="font-size: 48px; margin-bottom: 20px;">🔍</div>
+                <h3 style="color: white; margin-bottom: 10px;">No Results Found</h3>
+                <p style="color: #94a3b8; margin-bottom: 30px;">
+                    No results found for "{{ query }}". Try different keywords or browse our courses.
+                </p>
+                <a href="/" class="btn">Browse Courses</a>
+            </div>
+        {% else %}
+            <div style="text-align: center; padding: 60px 20px; background: #1e293b; border-radius: 12px;">
+                <div style="font-size: 48px; margin-bottom: 20px;">🔍</div>
+                <h3 style="color: white; margin-bottom: 10px;">Search Our Content</h3>
+                <p style="color: #94a3b8; margin-bottom: 30px;">
+                    Enter keywords above to search courses, modules, and lessons.
+                </p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

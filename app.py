@@ -1,7 +1,10 @@
 from flask import Flask, render_template
 from config import Config
-from extensions import db, login_manager, mail, csrf
+from extensions import db, login_manager, mail, csrf, whooshee
 from models.user import User
+from models.course import Course
+from models.lesson import Lesson
+from models.module import Module
 
 
 def create_test_accounts(app):
@@ -41,6 +44,10 @@ def create_app():
     login_manager.init_app(app)
     mail.init_app(app)
     csrf.init_app(app)
+    whooshee.init_app(app)
+    
+    # Configure Whooshee search
+    whooshee.register_index(Course, Lesson, Module)
     
     login_manager.login_view = "auth.login"
 
@@ -59,6 +66,10 @@ def create_app():
     from routes.student import student_bp
     from routes.learn import learn_bp
     from routes.profile import profile_bp
+    from routes.quiz import quiz_bp
+    from routes.assignment import assignment_bp
+    from routes.notification import notification_bp
+    from routes.search import search_bp
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(dash_bp)
@@ -70,6 +81,10 @@ def create_app():
     app.register_blueprint(student_bp)
     app.register_blueprint(learn_bp)
     app.register_blueprint(profile_bp)
+    app.register_blueprint(quiz_bp)
+    app.register_blueprint(assignment_bp)
+    app.register_blueprint(notification_bp)
+    app.register_blueprint(search_bp)
     
     @app.route("/")
     def home():
@@ -77,6 +92,7 @@ def create_app():
 
     with app.app_context():
         db.create_all()
+        whooshee.reindex()
         create_test_accounts(app)
 
     return app

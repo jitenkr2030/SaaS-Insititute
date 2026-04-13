@@ -9,3 +9,6 @@ stripe
 python-dotenv
 itsdangerous
 email-validator
+whoosh
+flask-whooshee
+python-magic

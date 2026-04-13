@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="stylesheet" href="/static/css/style.css">
     <style>
+        /* Mobile-First Enhanced Styles */
         .flash-messages {
             position: fixed;
             top: 70px;
@@ -79,6 +80,7 @@
             color: white;
             font-size: 16px;
             transition: border-color 0.3s ease;
+            box-sizing: border-box;
         }
         
         .form-group input:focus,
@@ -107,6 +109,7 @@
             cursor: pointer;
             transition: all 0.3s ease;
             font-size: 16px;
+            box-sizing: border-box;
         }
         
         .btn:hover {
@@ -127,29 +130,318 @@
         .btn-danger {
             background: linear-gradient(135deg, #ef4444, #dc2626);
         }
+        
+        /* Enhanced Navigation */
+        .nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            background: #020617;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .nav-brand {
+            font-size: 20px;
+            font-weight: bold;
+            color: white;
+            text-decoration: none;
+        }
+        
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .nav-links a {
+            color: #94a3b8;
+            text-decoration: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+        
+        .nav-links a:hover {
+            color: white;
+            background: rgba(59, 130, 246, 0.2);
+        }
+        
+        .nav-search {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 200px;
+            flex: 1;
+            max-width: 400px;
+        }
+        
+        .nav-search input {
+            flex: 1;
+            padding: 8px 12px;
+            border: 1px solid #374151;
+            border-radius: 6px;
+            background: #1f2937;
+            color: white;
+            font-size: 14px;
+        }
+        
+        .nav-search button {
+            padding: 8px 12px;
+            background: #3b82f6;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .notification-bell {
+            position: relative;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 6px;
+            transition: background 0.3s ease;
+        }
+        
+        .notification-bell:hover {
+            background: rgba(59, 130, 246, 0.2);
+        }
+        
+        .notification-badge {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            background: #ef4444;
+            color: white;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            font-size: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        
+        .mobile-menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            padding: 8px;
+        }
+        
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .nav {
+                padding: 10px 15px;
+            }
+            
+            .nav-links {
+                display: none;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                background: #020617;
+                flex-direction: column;
+                padding: 20px;
+                gap: 10px;
+                box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            }
+            
+            .nav-links.active {
+                display: flex;
+            }
+            
+            .nav-search {
+                order: 3;
+                min-width: auto;
+                max-width: none;
+                width: 100%;
+            }
+            
+            .mobile-menu-toggle {
+                display: block;
+            }
+            
+            .flash-messages {
+                position: relative;
+                top: auto;
+                right: auto;
+                max-width: 100%;
+                margin: 20px 0;
+            }
+            
+            .container {
+                padding: 15px;
+                margin: 10px;
+            }
+            
+            .btn {
+                width: 100%;
+                margin-bottom: 10px;
+            }
+            
+            .form-group input,
+            .form-group textarea,
+            .form-group select {
+                font-size: 16px; /* Prevent zoom on iOS */
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .nav-brand {
+                font-size: 16px;
+            }
+            
+            .nav-search input {
+                font-size: 14px;
+            }
+            
+            .notification-bell {
+                padding: 6px;
+            }
+        }
+        
+        /* Search Suggestions */
+        .search-suggestions {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: #1f2937;
+            border: 1px solid #374151;
+            border-top: none;
+            border-radius: 0 0 8px 8px;
+            max-height: 300px;
+            overflow-y: auto;
+            z-index: 1000;
+            display: none;
+        }
+        
+        .search-suggestion {
+            padding: 12px 16px;
+            border-bottom: 1px solid #374151;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+        
+        .search-suggestion:hover {
+            background: #374151;
+        }
+        
+        .search-suggestion:last-child {
+            border-bottom: none;
+        }
+        
+        .search-suggestion-title {
+            font-weight: 600;
+            color: white;
+            margin-bottom: 4px;
+        }
+        
+        .search-suggestion-type {
+            font-size: 12px;
+            color: #94a3b8;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+        
+        .search-suggestion-desc {
+            font-size: 14px;
+            color: #6b7280;
+            line-height: 1.4;
+        }
+        
+        /* Loading Spinner */
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #3b82f6;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            margin-left: 10px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Responsive Tables */
+        .responsive-table {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        .responsive-table table {
+            min-width: 600px;
+        }
+        
+        /* Responsive Grid */
+        .responsive-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .responsive-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+        }
     </style>
 </head>
 <body>
 
-<div class="nav">
-    <div><b>SaaS Institute</b></div>
-    <div>
-        <a href="/">Home</a> |
+<nav class="nav">
+    <a href="/" class="nav-brand">SaaS Institute</a>
+    
+    <button class="mobile-menu-toggle" onclick="toggleMobileMenu()">☰</button>
+    
+    <div class="nav-links" id="navLinks">
+        <a href="/">Home</a>
+        
         {% if current_user.is_authenticated %}
-            <a href="/profile">Profile</a> |
-            <a href="/payment/history">Payments</a> |
+            <a href="/profile">Profile</a>
+            <a href="/payment/history">Payments</a>
             {% if current_user.role == 'admin' %}
-                <a href="/admin">Admin</a> |
+                <a href="/admin">Admin</a>
             {% elif current_user.role == 'student' %}
-                <a href="/student">Dashboard</a> |
+                <a href="/student">Dashboard</a>
             {% endif %}
             <a href="/logout">Logout</a>
         {% else %}
-            <a href="/login">Login</a> |
+            <a href="/login">Login</a>
             <a href="/register">Register</a>
         {% endif %}
+        
+        {% if current_user.is_authenticated %}
+        <div class="notification-bell" onclick="toggleNotifications()">
+            🔔
+            <span class="notification-badge" id="notificationCount" style="display: none;">0</span>
+        </div>
+        {% endif %}
     </div>
-</div>
+    
+    <div class="nav-search">
+        <form action="/search" method="GET" onsubmit="return performSearch()">
+            <input type="text" name="q" placeholder="Search courses, lessons..." id="searchInput" autocomplete="off">
+            <button type="submit">🔍</button>
+        </form>
+        <div class="search-suggestions" id="searchSuggestions"></div>
+    </div>
+</nav>
 
 <!-- Flash Messages -->
 {% with messages = get_flashed_messages(with_categories=true) %}
@@ -164,11 +456,140 @@
     {% endif %}
 {% endwith %}
 
+<!-- Notifications Dropdown -->
+<div id="notificationsDropdown" style="display: none; position: fixed; top: 70px; right: 20px; background: #1f2937; border: 1px solid #374151; border-radius: 8px; min-width: 300px; max-height: 400px; overflow-y: auto; z-index: 1000; box-shadow: 0 4px 12px rgba(0,0,0,0.15);">
+    <div style="padding: 15px; border-bottom: 1px solid #374151;">
+        <h3 style="margin: 0; color: white;">Notifications</h3>
+    </div>
+    <div id="notificationsList">
+        <div style="padding: 20px; text-align: center; color: #94a3b8;">
+            Loading notifications...
+        </div>
+    </div>
+    <div style="padding: 15px; border-top: 1px solid #374151; text-align: center;">
+        <a href="/notifications" style="color: #3b82f6; text-decoration: none;">View All</a>
+    </div>
+</div>
+
 {% block content %}{% endblock %}
 
 <script>
-// Auto-hide flash messages after 5 seconds
+// Mobile menu toggle
+function toggleMobileMenu() {
+    const navLinks = document.getElementById('navLinks');
+    navLinks.classList.toggle('active');
+}
+
+// Search functionality
+let searchTimeout;
+const searchInput = document.getElementById('searchInput');
+const searchSuggestions = document.getElementById('searchSuggestions');
+
+if (searchInput) {
+    searchInput.addEventListener('input', function() {
+        clearTimeout(searchTimeout);
+        const query = this.value.trim();
+        
+        if (query.length < 2) {
+            searchSuggestions.style.display = 'none';
+            return;
+        }
+        
+        searchTimeout = setTimeout(() => {
+            fetch(`/search/api/suggestions?q=${encodeURIComponent(query)}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.suggestions && data.suggestions.length > 0) {
+                        searchSuggestions.innerHTML = data.suggestions.map(suggestion => `
+                            <div class="search-suggestion" onclick="selectSuggestion('${suggestion.url}')">
+                                <div class="search-suggestion-type">${suggestion.type}</div>
+                                <div class="search-suggestion-title">${suggestion.title}</div>
+                                <div class="search-suggestion-desc">${suggestion.description}</div>
+                            </div>
+                        `).join('');
+                        searchSuggestions.style.display = 'block';
+                    } else {
+                        searchSuggestions.style.display = 'none';
+                    }
+                })
+                .catch(error => {
+                    console.error('Search error:', error);
+                    searchSuggestions.style.display = 'none';
+                });
+        }, 300);
+    });
+    
+    // Hide suggestions when clicking outside
+    document.addEventListener('click', function(e) {
+        if (!searchInput.contains(e.target) && !searchSuggestions.contains(e.target)) {
+            searchSuggestions.style.display = 'none';
+        }
+    });
+}
+
+function selectSuggestion(url) {
+    window.location.href = url;
+}
+
+function performSearch() {
+    const query = searchInput.value.trim();
+    if (query.length < 2) {
+        alert('Search query must be at least 2 characters long');
+        return false;
+    }
+    return true;
+}
+
+// Notification functionality
+function toggleNotifications() {
+    const dropdown = document.getElementById('notificationsDropdown');
+    dropdown.style.display = dropdown.style.display === 'none' ? 'block' : 'none';
+    
+    if (dropdown.style.display === 'block') {
+        loadNotifications();
+    }
+}
+
+function loadNotifications() {
+    fetch('/notifications/')
+        .then(response => response.text())
+        .then(html => {
+            // This is a simplified approach - in production, you'd want to use JSON API
+            fetch('/notifications/unread-count')
+                .then(response => response.json())
+                .then(data => {
+                    updateNotificationCount(data.count);
+                });
+        })
+        .catch(error => {
+            console.error('Error loading notifications:', error);
+        });
+}
+
+function updateNotificationCount(count) {
+    const badge = document.getElementById('notificationCount');
+    if (count > 0) {
+        badge.textContent = count > 99 ? '99+' : count;
+        badge.style.display = 'flex';
+    } else {
+        badge.style.display = 'none';
+    }
+}
+
+// Load notification count on page load
 document.addEventListener('DOMContentLoaded', function() {
+    {% if current_user.is_authenticated %}
+    fetch('/notifications/unread-count')
+        .then(response => response.json())
+        .then(data => {
+            updateNotificationCount(data.count);
+        })
+        .catch(error => {
+            console.error('Error loading notification count:', error);
+        });
+    {% endif %}
+    
+    // Auto-hide flash messages after 5 seconds
     const flashMessages = document.querySelectorAll('.flash-message');
     flashMessages.forEach(function(message) {
         setTimeout(function() {
@@ -188,6 +609,23 @@ document.addEventListener('DOMContentLoaded', function() {
             }, 300);
         });
     });
+});
+
+// Close dropdowns when clicking outside
+document.addEventListener('click', function(e) {
+    const notificationsDropdown = document.getElementById('notificationsDropdown');
+    const notificationBell = document.querySelector('.notification-bell');
+    
+    if (!notificationBell.contains(e.target) && !notificationsDropdown.contains(e.target)) {
+        notificationsDropdown.style.display = 'none';
+    }
+});
+
+// Responsive adjustments
+window.addEventListener('resize', function() {
+    if (window.innerWidth > 768) {
+        document.getElementById('navLinks').classList.remove('active');
+    }
 });
 </script>
 

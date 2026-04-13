@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+    <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; flex-wrap: wrap; gap: 15px;">
+            <h2>Notifications</h2>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <a href="{{ url_for('notification.mark_all_read') }}" class="btn btn-secondary">Mark All Read</a>
+                <a href="{{ url_for('notification.preferences') }}" class="btn btn-secondary">Preferences</a>
+            </div>
+        </div>
+
+        {% if notifications.items %}
+            <div class="responsive-table">
+                <table style="width: 100%; border-collapse: collapse;">
+                    <thead>
+                        <tr style="background: #1e293b;">
+                            <th style="padding: 15px; text-align: left; border-bottom: 2px solid #374151;">Status</th>
+                            <th style="padding: 15px; text-align: left; border-bottom: 2px solid #374151;">Title</th>
+                            <th style="padding: 15px; text-align: left; border-bottom: 2px solid #374151;">Message</th>
+                            <th style="padding: 15px; text-align: left; border-bottom: 2px solid #374151;">Type</th>
+                            <th style="padding: 15px; text-align: left; border-bottom: 2px solid #374151;">Date</th>
+                            <th style="padding: 15px; text-align: left; border-bottom: 2px solid #374151;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for notification in notifications.items %}
+                        <tr style="border-bottom: 1px solid #374151; {% if not notification.is_read %}background: rgba(59, 130, 246, 0.1);{% endif %}">
+                            <td style="padding: 15px;">
+                                {% if not notification.is_read %}
+                                    <span style="display: inline-block; width: 8px; height: 8px; background: #3b82f6; border-radius: 50%;"></span>
+                                {% else %}
+                                    <span style="color: #6b7280;">✓</span>
+                                {% endif %}
+                            </td>
+                            <td style="padding: 15px;">
+                                {% if notification.action_url %}
+                                    <a href="{{ notification.action_url }}" style="color: #3b82f6; text-decoration: none; font-weight: 600;">
+                                        {{ notification.title }}
+                                    </a>
+                                {% else %}
+                                    <span style="color: white; font-weight: 600;">{{ notification.title }}</span>
+                                {% endif %}
+                            </td>
+                            <td style="padding: 15px; color: #94a3b8; max-width: 300px;">
+                                {{ notification.message[:100] }}{% if notification.message|length > 100 %}...{% endif %}
+                            </td>
+                            <td style="padding: 15px;">
+                                <span style="padding: 4px 8px; border-radius: 4px; font-size: 12px; text-transform: uppercase; font-weight: 600;
+                                    {% if notification.notification_type == 'assignment' %}background: #10b981; color: white;
+                                    {% elif notification.notification_type == 'quiz' %}background: #f59e0b; color: white;
+                                    {% elif notification.notification_type == 'grade' %}background: #ef4444; color: white;
+                                    {% else %}background: #6b7280; color: white;{% endif %}">
+                                    {{ notification.notification_type }}
+                                </span>
+                            </td>
+                            <td style="padding: 15px; color: #6b7280; font-size: 14px;">
+                                {{ notification.created_at.strftime('%b %d, %Y %I:%M %p') }}
+                            </td>
+                            <td style="padding: 15px;">
+                                <div style="display: flex; gap: 5px; flex-wrap: wrap;">
+                                    {% if not notification.is_read %}
+                                        <a href="{{ url_for('notification.mark_read', notification_id=notification.id) }}" 
+                                           class="btn" style="padding: 4px 8px; font-size: 12px;">Mark Read</a>
+                                    {% endif %}
+                                    <a href="{{ url_for('notification.delete_notification', notification_id=notification.id) }}" 
+                                       class="btn btn-danger" style="padding: 4px 8px; font-size: 12px;"
+                                       onclick="return confirm('Are you sure you want to delete this notification?')">Delete</a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            {% if notifications.pages > 1 %}
+            <div style="display: flex; justify-content: center; gap: 10px; margin-top: 30px; flex-wrap: wrap;">
+                {% if notifications.has_prev %}
+                    <a href="{{ url_for('notification.list_notifications', page=notifications.prev_num) }}" 
+                       class="btn btn-secondary">« Previous</a>
+                {% endif %}
+                
+                {% for page_num in notifications.iter_pages() %}
+                    {% if page_num %}
+                        {% if page_num != notifications.page %}
+                            <a href="{{ url_for('notification.list_notifications', page=page_num) }}" 
+                               class="btn btn-secondary">{{ page_num }}</a>
+                        {% else %}
+                            <span class="btn" style="background: #3b82f6;">{{ page_num }}</span>
+                        {% endif %}
+                    {% else %}
+                        <span style="padding: 12px 16px;">...</span>
+                    {% endif %}
+                {% endfor %}
+                
+                {% if notifications.has_next %}
+                    <a href="{{ url_for('notification.list_notifications', page=notifications.next_num) }}" 
+                       class="btn btn-secondary">Next »</a>
+                {% endif %}
+            </div>
+            {% endif %}
+
+        {% else %}
+            <div style="text-align: center; padding: 60px 20px; background: #1e293b; border-radius: 12px;">
+                <div style="font-size: 48px; margin-bottom: 20px;">🔔</div>
+                <h3 style="color: white; margin-bottom: 10px;">No Notifications</h3>
+                <p style="color: #94a3b8; margin-bottom: 30px;">
+                    You don't have any notifications yet. We'll notify you about important updates!
+                </p>
+                <a href="{{ url_for('student.dashboard') }}" class="btn">Go to Dashboard</a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

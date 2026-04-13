@@ -13,8 +13,49 @@
     <!-- USER INFO -->
     <div class="card">
         <h3>👋 Welcome, {{ user.name }}</h3>
-        <p><b>Email:</b> {{ user.email }}</p>
-        <p><b>Plan:</b> {{ user.plan }}</p>
+        <div class="responsive-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
+            <p><b>Email:</b> {{ user.email }}</p>
+            <p><b>Plan:</b> {{ user.plan|title }}</p>
+            <p><b>Member Since:</b> {{ user.created_at.strftime('%b %d, %Y') }}</p>
+            {% if user.email_verified %}
+                <p><b>✓ Email Verified</b></p>
+            {% else %}
+                <p><b>✗ Email Not Verified</b> <a href="/resend-verification" style="color: #3b82f6;">Verify Now</a></p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- QUICK STATS -->
+    <div class="responsive-grid">
+        <div class="card" style="text-align: center;">
+            <h3 style="color: #3b82f6; margin: 0 0 10px 0;">📚 Courses</h3>
+            <div style="font-size: 32px; font-weight: bold; color: white; margin-bottom: 10px;">{{ courses|length }}</div>
+            <p style="color: #94a3b8; margin: 0;">Available</p>
+        </div>
+        
+        <div class="card" style="text-align: center;">
+            <h3 style="color: #10b981; margin: 0 0 10px 0;">📝 Assignments</h3>
+            <div style="font-size: 32px; font-weight: bold; color: white; margin-bottom: 10px;">
+                {% set assignment_count = user.assignment_submissions|length %}
+                {{ assignment_count }}
+            </div>
+            <p style="color: #94a3b8; margin: 0;">Submitted</p>
+        </div>
+        
+        <div class="card" style="text-align: center;">
+            <h3 style="color: #f59e0b; margin: 0 0 10px 0;">🧪 Quizzes</h3>
+            <div style="font-size: 32px; font-weight: bold; color: white; margin-bottom: 10px;">
+                {% set quiz_count = user.quiz_attempts|length %}
+                {{ quiz_count }}
+            </div>
+            <p style="color: #94a3b8; margin: 0;">Attempts</p>
+        </div>
+        
+        <div class="card" style="text-align: center;">
+            <h3 style="color: #ef4444; margin: 0 0 10px 0;">🔔 Notifications</h3>
+            <div style="font-size: 32px; font-weight: bold; color: white; margin-bottom: 10px;" id="dashboardNotificationCount">0</div>
+            <p style="color: #94a3b8; margin: 0;">Unread</p>
+        </div>
     </div>
 
     <!-- PROGRESS OVERVIEW -->
@@ -41,30 +82,108 @@
         {% endif %}
     </div>
 
+    <!-- RECENT ACTIVITY -->
+    <div class="card">
+        <h3>📈 Recent Activity</h3>
+        
+        {% set recent_submissions = user.assignment_submissions[:3] %}
+        {% set recent_attempts = user.quiz_attempts[:3] %}
+        
+        {% if recent_submissions or recent_attempts %}
+            <div class="responsive-grid">
+                {% for submission in recent_submissions %}
+                <div style="background: #1e293b; padding: 15px; border-radius: 8px; border-left: 4px solid #3b82f6;">
+                    <h4 style="margin: 0 0 5px 0; color: white;">📝 {{ submission.assignment.title }}</h4>
+                    <p style="color: #94a3b8; margin: 0; font-size: 14px;">
+                        Submitted: {{ submission.submitted_at.strftime('%b %d, %Y') }}
+                        {% if submission.status == 'graded' %}
+                            <br>Score: {{ submission.score }}/{{ submission.assignment.max_score }}
+                        {% endif %}
+                    </p>
+                    <a href="{{ url_for('assignment.view_submission', submission_id=submission.id) }}" 
+                       class="btn" style="padding: 6px 12px; font-size: 12px; margin-top: 10px;">View</a>
+                </div>
+                {% endfor %}
+                
+                {% for attempt in recent_attempts %}
+                <div style="background: #1e293b; padding: 15px; border-radius: 8px; border-left: 4px solid #f59e0b;">
+                    <h4 style="margin: 0 0 5px 0; color: white;">🧪 {{ attempt.quiz.title }}</h4>
+                    <p style="color: #94a3b8; margin: 0; font-size: 14px;">
+                        Score: {{ attempt.percentage:.1f }}%
+                        {% if attempt.passed %}
+                            <span style="color: #10b981;">✓ Passed</span>
+                        {% else %}
+                            <span style="color: #ef4444;">✗ Not Passed</span>
+                        {% endif %}
+                    </p>
+                    <a href="{{ url_for('quiz.view_results', attempt_id=attempt.id) }}" 
+                       class="btn" style="padding: 6px 12px; font-size: 12px; margin-top: 10px;">View</a>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p style="color:#94a3b8;">No recent activity. Start learning! 🚀</p>
+        {% endif %}
+    </div>
+
     <!-- COURSES -->
     <div class="card">
-        <h3>📚 Available Courses</h3>
-
-        {% for c in courses %}
-        <div style="
-            background:#0f172a;
-            padding:15px;
-            margin:10px 0;
-            border-radius:10px;
-        ">
-
-            <h4 style="margin:0;">{{ c.title }}</h4>
-            <p style="color:#94a3b8;">{{ c.description }}</p>
-
-            <a href="/course/{{ c.id }}" class="btn">
-                ▶ Continue Learning
-            </a>
-
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px;">
+            <h3>📚 Available Courses</h3>
+            <a href="/search" class="btn btn-secondary" style="padding: 8px 16px; font-size: 14px;">Search Courses</a>
         </div>
-        {% endfor %}
 
+        <div class="responsive-grid">
+            {% for c in courses %}
+            <div style="background:#0f172a; padding:20px; border-radius:12px; display: flex; flex-direction: column;">
+
+                <h4 style="margin:0 0 10px 0;">{{ c.title }}</h4>
+                <p style="color:#94a3b8; flex: 1; margin-bottom: 15px;">{{ c.description[:100] }}{% if c.description|length > 100 %}...{% endif %}</p>
+                
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                    <span style="color: #6b7280; font-size: 14px;">{{ c.difficulty_level|title }}</span>
+                    {% if c.duration_hours > 0 %}
+                    <span style="color: #6b7280; font-size: 14px;">{{ c.duration_hours }}h</span>
+                    {% endif %}
+                </div>
+
+                <a href="/course/{{ c.id }}" class="btn" style="width: 100%;">
+                    ▶ Continue Learning
+                </a>
+
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- QUICK ACTIONS -->
+    <div class="card">
+        <h3>⚡ Quick Actions</h3>
+        <div class="responsive-grid">
+            <a href="/search" class="btn" style="text-align: center;">🔍 Search Content</a>
+            <a href="/notifications" class="btn" style="text-align: center;">🔔 View Notifications</a>
+            <a href="/profile" class="btn btn-secondary" style="text-align: center;">👤 Edit Profile</a>
+            <a href="/payment/history" class="btn btn-secondary" style="text-align: center;">💳 Payment History</a>
+        </div>
     </div>
 
 </div>
+
+<script>
+// Load notification count for dashboard
+document.addEventListener('DOMContentLoaded', function() {
+    fetch('/notifications/unread-count')
+        .then(response => response.json())
+        .then(data => {
+            const countElement = document.getElementById('dashboardNotificationCount');
+            if (countElement) {
+                countElement.textContent = data.count;
+            }
+        })
+        .catch(error => {
+            console.error('Error loading notification count:', error);
+        });
+});
+</script>
 
 {% endblock %}
