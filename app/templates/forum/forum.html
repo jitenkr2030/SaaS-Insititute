@@ -1,0 +1,844 @@
+{% extends "base.html" %}
+
+{% block title %}Discussion Forums - SaaS Institute{% endblock %}
+
+{% block extra_css %}
+<style>
+    .forum-category {
+        transition: all 0.3s ease;
+        border-left: 4px solid transparent;
+    }
+    
+    .forum-category:hover {
+        border-left-color: #4CAF50;
+        background-color: #f8f9fa;
+    }
+    
+    .thread-item {
+        border-bottom: 1px solid #eee;
+        padding: 15px 0;
+        transition: background-color 0.2s;
+    }
+    
+    .thread-item:hover {
+        background-color: #f8f9fa;
+    }
+    
+    .thread-stats {
+        display: flex;
+        gap: 20px;
+        font-size: 0.9rem;
+        color: #666;
+    }
+    
+    .tag {
+        display: inline-block;
+        padding: 2px 8px;
+        background: #e9ecef;
+        border-radius: 12px;
+        font-size: 0.8rem;
+        margin-right: 5px;
+    }
+    
+    .tag.solved {
+        background: #d4edda;
+        color: #155724;
+    }
+    
+    .tag.hot {
+        background: #fff3cd;
+        color: #856404;
+    }
+    
+    .tag.locked {
+        background: #f8d7da;
+        color: #721c24;
+    }
+    
+    .user-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: #4CAF50;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+    }
+    
+    .post-content {
+        line-height: 1.6;
+    }
+    
+    .post-content img {
+        max-width: 100%;
+        height: auto;
+        border-radius: 8px;
+        margin: 10px 0;
+    }
+    
+    .post-content pre {
+        background: #f8f9fa;
+        padding: 15px;
+        border-radius: 8px;
+        overflow-x: auto;
+    }
+    
+    .post-content blockquote {
+        border-left: 4px solid #4CAF50;
+        padding-left: 15px;
+        margin: 15px 0;
+        font-style: italic;
+        color: #666;
+    }
+    
+    .reaction-bar {
+        display: flex;
+        gap: 10px;
+        margin-top: 10px;
+    }
+    
+    .reaction-btn {
+        padding: 5px 10px;
+        border: 1px solid #ddd;
+        border-radius: 20px;
+        background: white;
+        cursor: pointer;
+        transition: all 0.2s;
+        font-size: 0.9rem;
+    }
+    
+    .reaction-btn:hover {
+        background: #f8f9fa;
+    }
+    
+    .reaction-btn.active {
+        background: #4CAF50;
+        color: white;
+        border-color: #4CAF50;
+    }
+    
+    .rich-editor {
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        min-height: 200px;
+    }
+    
+    .editor-toolbar {
+        background: #f8f9fa;
+        padding: 10px;
+        border-bottom: 1px solid #ddd;
+        border-radius: 8px 8px 0 0;
+    }
+    
+    .editor-content {
+        padding: 15px;
+        min-height: 150px;
+        outline: none;
+    }
+    
+    .search-filters {
+        background: white;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        margin-bottom: 20px;
+    }
+    
+    .breadcrumb-nav {
+        background: white;
+        padding: 10px 15px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Breadcrumb Navigation -->
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb breadcrumb-nav">
+            <li class="breadcrumb-item"><a href="/forum">Forums</a></li>
+            {% if category %}
+            <li class="breadcrumb-item"><a href="/forum/category/{{ category.id }}">{{ category.name }}</a></li>
+            {% endif %}
+            {% if thread %}
+            <li class="breadcrumb-item active">{{ thread.title }}</li>
+            {% endif %}
+        </ol>
+    </nav>
+
+    <!-- Forum Categories View -->
+    {% if not category and not thread %}
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Discussion Forums</h1>
+        <div class="d-flex gap-2">
+            <div class="input-group" style="width: 300px;">
+                <input type="text" class="form-control" placeholder="Search forums..." id="searchInput">
+                <button class="btn btn-outline-secondary" onclick="searchForums()">
+                    <i class="fas fa-search"></i>
+                </button>
+            </div>
+            <button class="btn btn-primary" onclick="createNewThread()">
+                <i class="fas fa-plus"></i> New Thread
+            </button>
+        </div>
+    </div>
+
+    <!-- Search Filters -->
+    <div class="search-filters">
+        <div class="row">
+            <div class="col-md-3">
+                <label class="form-label">Category</label>
+                <select class="form-select" id="categoryFilter">
+                    <option value="">All Categories</option>
+                    {% for cat in categories %}
+                    <option value="{{ cat.id }}">{{ cat.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Sort By</label>
+                <select class="form-select" id="sortBy">
+                    <option value="recent">Most Recent</option>
+                    <option value="popular">Most Popular</option>
+                    <option value="unanswered">Unanswered</option>
+                    <option value="solved">Solved</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Time Period</label>
+                <select class="form-select" id="timePeriod">
+                    <option value="all">All Time</option>
+                    <option value="today">Today</option>
+                    <option value="week">This Week</option>
+                    <option value="month">This Month</option>
+                </select>
+            </div>
+            <div class="col-md-3 d-flex align-items-end">
+                <button class="btn btn-primary" onclick="applyFilters()">Apply Filters</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Forum Categories -->
+    <div class="row">
+        {% for category in categories %}
+        <div class="col-lg-6 mb-3">
+            <div class="card forum-category h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <h4 class="card-title">
+                                <a href="/forum/category/{{ category.id }}" class="text-decoration-none">
+                                    {{ category.name }}
+                                </a>
+                            </h4>
+                            <p class="text-muted">{{ category.description }}</p>
+                        </div>
+                        <div class="text-center">
+                            <div class="h4 mb-0">{{ category.thread_count }}</div>
+                            <small class="text-muted">Threads</small>
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mt-3">
+                        <small class="text-muted">
+                            <i class="fas fa-comments"></i> {{ category.post_count }} posts
+                        </small>
+                        <small class="text-muted">
+                            Last activity: {{ category.last_activity }}
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Recent Threads -->
+    <h3 class="mt-4">Recent Threads</h3>
+    <div class="card">
+        <div class="card-body">
+            {% for thread in recent_threads %}
+            <div class="thread-item">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="user-avatar">
+                                {{ thread.author_name[0]|upper }}
+                            </div>
+                            <div>
+                                <h5 class="mb-1">
+                                    <a href="/forum/thread/{{ thread.id }}" class="text-decoration-none">
+                                        {{ thread.title }}
+                                    </a>
+                                </h5>
+                                <div class="d-flex gap-2 mb-2">
+                                    {% for tag in thread.tags %}
+                                    <span class="tag {{ tag.type }}">{{ tag.name }}</span>
+                                    {% endfor %}
+                                </div>
+                                <small class="text-muted">
+                                    by {{ thread.author_name }} in 
+                                    <a href="/forum/category/{{ thread.category_id }}" class="text-decoration-none">
+                                        {{ thread.category_name }}
+                                    </a>
+                                    • {{ thread.created_at }}
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="thread-stats">
+                            <span><i class="fas fa-comment"></i> {{ thread.reply_count }}</span>
+                            <span><i class="fas fa-eye"></i> {{ thread.view_count }}</span>
+                            <span><i class="fas fa-thumbs-up"></i> {{ thread.like_count }}</span>
+                        </div>
+                        <div class="mt-2">
+                            <small class="text-muted">Last reply: {{ thread.last_reply }}</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Category View -->
+    {% if category and not thread %}
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1>{{ category.name }}</h1>
+            <p class="text-muted">{{ category.description }}</p>
+        </div>
+        <button class="btn btn-primary" onclick="createNewThread({{ category.id }})">
+            <i class="fas fa-plus"></i> New Thread
+        </button>
+    </div>
+
+    <!-- Threads in Category -->
+    <div class="card">
+        <div class="card-body">
+            {% for thread in category_threads %}
+            <div class="thread-item">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="user-avatar">
+                                {{ thread.author_name[0]|upper }}
+                            </div>
+                            <div>
+                                <h5 class="mb-1">
+                                    <a href="/forum/thread/{{ thread.id }}" class="text-decoration-none">
+                                        {{ thread.title }}
+                                    </a>
+                                </h5>
+                                <div class="d-flex gap-2 mb-2">
+                                    {% for tag in thread.tags %}
+                                    <span class="tag {{ tag.type }}">{{ tag.name }}</span>
+                                    {% endfor %}
+                                </div>
+                                <p class="text-muted mb-1">{{ thread.content|truncate(200) }}</p>
+                                <small class="text-muted">
+                                    by {{ thread.author_name }} • {{ thread.created_at }}
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="thread-stats">
+                            <span><i class="fas fa-comment"></i> {{ thread.reply_count }}</span>
+                            <span><i class="fas fa-eye"></i> {{ thread.view_count }}</span>
+                            <span><i class="fas fa-thumbs-up"></i> {{ thread.like_count }}</span>
+                        </div>
+                        <div class="mt-2">
+                            <small class="text-muted">Last reply: {{ thread.last_reply }}</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Thread View -->
+    {% if thread %}
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>{{ thread.title }}</h1>
+        <div class="btn-group">
+            <button class="btn btn-outline-primary" onclick="subscribeThread()">
+                <i class="fas fa-bell"></i> Subscribe
+            </button>
+            <button class="btn btn-outline-secondary" onclick="shareThread()">
+                <i class="fas fa-share"></i> Share
+            </button>
+            {% if is_moderator %}
+            <button class="btn btn-outline-warning" onclick="moderateThread()">
+                <i class="fas fa-gavel"></i> Moderate
+            </button>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Original Post -->
+    <div class="card mb-3">
+        <div class="card-body">
+            <div class="d-flex align-items-start gap-3">
+                <div class="user-avatar">
+                    {{ thread.author_name[0]|upper }}
+                </div>
+                <div class="flex-grow-1">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <div>
+                            <h5 class="mb-0">{{ thread.author_name }}</h5>
+                            <small class="text-muted">
+                                {{ thread.author_role }} • {{ thread.created_at }}
+                            </small>
+                        </div>
+                        <div class="d-flex gap-2">
+                            {% for tag in thread.tags %}
+                            <span class="tag {{ tag.type }}">{{ tag.name }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="post-content">
+                        {{ thread.content|safe }}
+                    </div>
+                    <div class="reaction-bar">
+                        <button class="reaction-btn" onclick="toggleReaction({{ thread.id }}, 'like')">
+                            <i class="fas fa-thumbs-up"></i> {{ thread.like_count }}
+                        </button>
+                        <button class="reaction-btn" onclick="toggleReaction({{ thread.id }}, 'helpful')">
+                            <i class="fas fa-hands-helping"></i> {{ thread.helpful_count }}
+                        </button>
+                        <button class="reaction-btn" onclick="toggleReaction({{ thread.id }}, 'insightful')">
+                            <i class="fas fa-lightbulb"></i> {{ thread.insightful_count }}
+                        </button>
+                        <button class="btn btn-outline-secondary btn-sm" onclick="quotePost({{ thread.id }})">
+                            <i class="fas fa-quote-right"></i> Quote
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Replies -->
+    <h3>Replies ({{ thread.replies|length }})</h3>
+    {% for reply in thread.replies %}
+    <div class="card mb-3">
+        <div class="card-body">
+            <div class="d-flex align-items-start gap-3">
+                <div class="user-avatar">
+                    {{ reply.author_name[0]|upper }}
+                </div>
+                <div class="flex-grow-1">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <div>
+                            <h5 class="mb-0">{{ reply.author_name }}</h5>
+                            <small class="text-muted">
+                                {{ reply.author_role }} • {{ reply.created_at }}
+                            </small>
+                        </div>
+                        {% if reply.is_best_answer %}
+                        <span class="badge bg-success">Best Answer</span>
+                        {% endif %}
+                    </div>
+                    <div class="post-content">
+                        {{ reply.content|safe }}
+                    </div>
+                    <div class="reaction-bar">
+                        <button class="reaction-btn" onclick="toggleReaction({{ reply.id }}, 'like')">
+                            <i class="fas fa-thumbs-up"></i> {{ reply.like_count }}
+                        </button>
+                        <button class="reaction-btn" onclick="toggleReaction({{ reply.id }}, 'helpful')">
+                            <i class="fas fa-hands-helping"></i> {{ reply.helpful_count }}
+                        </button>
+                        <button class="btn btn-outline-secondary btn-sm" onclick="quotePost({{ reply.id }})">
+                            <i class="fas fa-quote-right"></i> Quote
+                        </button>
+                        {% if is_thread_author or is_moderator %}
+                        <button class="btn btn-success btn-sm" onclick="markAsBestAnswer({{ reply.id }})">
+                            <i class="fas fa-check"></i> Best Answer
+                        </button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+
+    <!-- Reply Form -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">Post a Reply</h5>
+        </div>
+        <div class="card-body">
+            <form id="replyForm">
+                <div class="rich-editor mb-3">
+                    <div class="editor-toolbar">
+                        <div class="btn-group btn-group-sm" role="group">
+                            <button type="button" class="btn btn-outline-secondary" onclick="formatText('bold')">
+                                <i class="fas fa-bold"></i>
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary" onclick="formatText('italic')">
+                                <i class="fas fa-italic"></i>
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary" onclick="formatText('underline')">
+                                <i class="fas fa-underline"></i>
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary" onclick="insertCode()">
+                                <i class="fas fa-code"></i>
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary" onclick="insertLink()">
+                                <i class="fas fa-link"></i>
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary" onclick="insertImage()">
+                                <i class="fas fa-image"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="editor-content" contenteditable="true" id="replyContent"></div>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="subscribeToThread">
+                        <label class="form-check-label" for="subscribeToThread">
+                            Subscribe to this thread
+                        </label>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Post Reply</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- New Thread Modal -->
+<div class="modal fade" id="newThreadModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Create New Thread</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="newThreadForm">
+                    <div class="mb-3">
+                        <label for="threadTitle" class="form-label">Thread Title</label>
+                        <input type="text" class="form-control" id="threadTitle" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="threadCategory" class="form-label">Category</label>
+                        <select class="form-select" id="threadCategory" required>
+                            <option value="">Select a category</option>
+                            {% for cat in categories %}
+                            <option value="{{ cat.id }}">{{ cat.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="threadContent" class="form-label">Content</label>
+                        <div class="rich-editor">
+                            <div class="editor-toolbar">
+                                <div class="btn-group btn-group-sm" role="group">
+                                    <button type="button" class="btn btn-outline-secondary" onclick="formatText('bold')">
+                                        <i class="fas fa-bold"></i>
+                                    </button>
+                                    <button type="button" class="btn btn-outline-secondary" onclick="formatText('italic')">
+                                        <i class="fas fa-italic"></i>
+                                    </button>
+                                    <button type="button" class="btn btn-outline-secondary" onclick="formatText('underline')">
+                                        <i class="fas fa-underline"></i>
+                                    </button>
+                                    <button type="button" class="btn btn-outline-secondary" onclick="insertCode()">
+                                        <i class="fas fa-code"></i>
+                                    </button>
+                                    <button type="button" class="btn btn-outline-secondary" onclick="insertLink()">
+                                        <i class="fas fa-link"></i>
+                                    </button>
+                                    <button type="button" class="btn btn-outline-secondary" onclick="insertImage()">
+                                        <i class="fas fa-image"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="editor-content" contenteditable="true" id="threadContentEditor"></div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="threadTags" class="form-label">Tags (comma separated)</label>
+                        <input type="text" class="form-control" id="threadTags" placeholder="e.g., help, question, bug">
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="threadSubscribe">
+                        <label class="form-check-label" for="threadSubscribe">
+                            Subscribe to this thread
+                        </label>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="submitNewThread()">Create Thread</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Rich text editor functions
+    function formatText(command) {
+        document.execCommand(command, false, null);
+    }
+
+    function insertCode() {
+        const selection = window.getSelection();
+        const code = prompt('Enter code:');
+        if (code) {
+            document.execCommand('insertHTML', false, `<pre><code>${code}</code></pre>`);
+        }
+    }
+
+    function insertLink() {
+        const url = prompt('Enter URL:');
+        if (url) {
+            document.execCommand('createLink', false, url);
+        }
+    }
+
+    function insertImage() {
+        const url = prompt('Enter image URL:');
+        if (url) {
+            document.execCommand('insertImage', false, url);
+        }
+    }
+
+    // Thread management functions
+    function createNewThread(categoryId = null) {
+        if (categoryId) {
+            document.getElementById('threadCategory').value = categoryId;
+        }
+        const modal = new bootstrap.Modal(document.getElementById('newThreadModal'));
+        modal.show();
+    }
+
+    function submitNewThread() {
+        const title = document.getElementById('threadTitle').value;
+        const category = document.getElementById('threadCategory').value;
+        const content = document.getElementById('threadContentEditor').innerHTML;
+        const tags = document.getElementById('threadTags').value;
+        const subscribe = document.getElementById('threadSubscribe').checked;
+
+        if (!title || !category || !content) {
+            showError('Please fill in all required fields');
+            return;
+        }
+
+        fetch('/forum/create-thread', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCsrfToken()
+            },
+            body: JSON.stringify({
+                title: title,
+                category_id: category,
+                content: content,
+                tags: tags,
+                subscribe: subscribe
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showSuccess('Thread created successfully');
+                bootstrap.Modal.getInstance(document.getElementById('newThreadModal')).hide();
+                window.location.href = `/forum/thread/${data.thread_id}`;
+            } else {
+                showError(data.message);
+            }
+        });
+    }
+
+    function submitReply() {
+        const content = document.getElementById('replyContent').innerHTML;
+        const subscribe = document.getElementById('subscribeToThread').checked;
+
+        if (!content) {
+            showError('Please enter a reply');
+            return;
+        }
+
+        fetch(`/forum/thread/{{ thread.id }}/reply`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCsrfToken()
+            },
+            body: JSON.stringify({
+                content: content,
+                subscribe: subscribe
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showSuccess('Reply posted successfully');
+                document.getElementById('replyContent').innerHTML = '';
+                window.location.reload();
+            } else {
+                showError(data.message);
+            }
+        });
+    }
+
+    // Reaction functions
+    function toggleReaction(postId, reactionType) {
+        fetch(`/forum/toggle-reaction`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCsrfToken()
+            },
+            body: JSON.stringify({
+                post_id: postId,
+                reaction_type: reactionType
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                updateReactionDisplay(postId, reactionType, data.count, data.active);
+            }
+        });
+    }
+
+    function updateReactionDisplay(postId, reactionType, count, isActive) {
+        const buttons = document.querySelectorAll(`[onclick*="${postId}"][onclick*="${reactionType}"]`);
+        buttons.forEach(button => {
+            button.innerHTML = button.innerHTML.replace(/\d+/, count);
+            if (isActive) {
+                button.classList.add('active');
+            } else {
+                button.classList.remove('active');
+            }
+        });
+    }
+
+    // Search and filter functions
+    function searchForums() {
+        const query = document.getElementById('searchInput').value;
+        window.location.href = `/forum/search?q=${encodeURIComponent(query)}`;
+    }
+
+    function applyFilters() {
+        const category = document.getElementById('categoryFilter').value;
+        const sort = document.getElementById('sortBy').value;
+        const period = document.getElementById('timePeriod').value;
+        
+        const params = new URLSearchParams();
+        if (category) params.append('category', category);
+        if (sort) params.append('sort', sort);
+        if (period) params.append('period', period);
+        
+        window.location.href = `/forum?${params.toString()}`;
+    }
+
+    // Utility functions
+    function getCsrfToken() {
+        return document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+    }
+
+    function showSuccess(message) {
+        // Show success toast
+        console.log('Success:', message);
+    }
+
+    function showError(message) {
+        // Show error toast
+        console.error('Error:', message);
+    }
+
+    function quotePost(postId) {
+        fetch(`/forum/get-post/${postId}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                const quote = `<blockquote><p>${data.content}</p><small>${data.author_name}</small></blockquote><br>`;
+                const editor = document.getElementById('replyContent') || document.getElementById('threadContentEditor');
+                editor.innerHTML += quote;
+                editor.focus();
+            }
+        });
+    }
+
+    function markAsBestAnswer(replyId) {
+        fetch(`/forum/mark-best-answer`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCsrfToken()
+            },
+            body: JSON.stringify({
+                reply_id: replyId
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showSuccess('Marked as best answer');
+                window.location.reload();
+            }
+        });
+    }
+
+    function subscribeThread() {
+        fetch(`/forum/subscribe/{{ thread.id }}`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': getCsrfToken()
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showSuccess(data.message);
+            }
+        });
+    }
+
+    function shareThread() {
+        const url = window.location.href;
+        navigator.clipboard.writeText(url).then(() => {
+            showSuccess('Link copied to clipboard');
+        });
+    }
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', function() {
+        // Handle reply form submission
+        const replyForm = document.getElementById('replyForm');
+        if (replyForm) {
+            replyForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                submitReply();
+            });
+        }
+
+        // Handle search input enter key
+        document.getElementById('searchInput')?.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                searchForums();
+            }
+        });
+    });
+</script>
+{% endblock %}

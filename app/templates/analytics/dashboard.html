@@ -1,0 +1,434 @@
+{% extends "base.html" %}
+
+{% block title %}Analytics Dashboard - SaaS Institute{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.css">
+<style>
+    .analytics-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+    
+    .stat-card {
+        background: white;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        text-align: center;
+    }
+    
+    .stat-value {
+        font-size: 2rem;
+        font-weight: bold;
+        color: #4CAF50;
+        margin-bottom: 5px;
+    }
+    
+    .stat-label {
+        color: #666;
+        font-size: 0.9rem;
+    }
+    
+    .chart-container {
+        background: white;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        margin-bottom: 20px;
+    }
+    
+    .engagement-heatmap {
+        display: grid;
+        grid-template-columns: 50px repeat(7, 1fr);
+        gap: 2px;
+        margin-top: 20px;
+    }
+    
+    .heatmap-cell {
+        width: 30px;
+        height: 30px;
+        border-radius: 4px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.7rem;
+        color: white;
+    }
+    
+    .activity-feed {
+        max-height: 400px;
+        overflow-y: auto;
+    }
+    
+    .activity-item {
+        padding: 10px;
+        border-left: 3px solid #4CAF50;
+        margin-bottom: 10px;
+        background: #f9f9f9;
+    }
+    
+    .filter-panel {
+        background: white;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        margin-bottom: 20px;
+    }
+    
+    .date-range-selector {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Analytics Dashboard</h1>
+        <div class="btn-group">
+            <button class="btn btn-outline-primary" onclick="exportData('csv')">Export CSV</button>
+            <button class="btn btn-outline-primary" onclick="exportData('pdf')">Export PDF</button>
+            <button class="btn btn-primary" onclick="refreshData()">Refresh</button>
+        </div>
+    </div>
+
+    <!-- Filter Panel -->
+    <div class="filter-panel">
+        <div class="row">
+            <div class="col-md-6">
+                <h5>Date Range</h5>
+                <div class="date-range-selector">
+                    <input type="date" id="startDate" class="form-control" value="{{ start_date }}">
+                    <span>to</span>
+                    <input type="date" id="endDate" class="form-control" value="{{ end_date }}">
+                    <button class="btn btn-primary" onclick="applyFilters()">Apply</button>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <h5>Quick Filters</h5>
+                <div class="btn-group" role="group">
+                    <button type="button" class="btn btn-outline-secondary" onclick="setDateRange('today')">Today</button>
+                    <button type="button" class="btn btn-outline-secondary" onclick="setDateRange('week')">This Week</button>
+                    <button type="button" class="btn btn-outline-secondary" onclick="setDateRange('month')">This Month</button>
+                    <button type="button" class="btn btn-outline-secondary" onclick="setDateRange('year')">This Year</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Key Metrics -->
+    <div class="analytics-grid">
+        <div class="stat-card">
+            <div class="stat-value" id="totalUsers">{{ total_users }}</div>
+            <div class="stat-label">Total Users</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value" id="activeUsers">{{ active_users }}</div>
+            <div class="stat-label">Active Users</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value" id="totalCourses">{{ total_courses }}</div>
+            <div class="stat-label">Total Courses</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value" id="completionRate">{{ completion_rate }}%</div>
+            <div class="stat-label">Avg. Completion Rate</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value" id="engagementScore">{{ engagement_score }}</div>
+            <div class="stat-label">Engagement Score</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-value" id="revenue">${{ revenue }}</div>
+            <div class="stat-label">Total Revenue</div>
+        </div>
+    </div>
+
+    <!-- Charts Row 1 -->
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="chart-container">
+                <h5>User Engagement Over Time</h5>
+                <canvas id="engagementChart" height="100"></canvas>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="chart-container">
+                <h5>Course Distribution</h5>
+                <canvas id="courseDistributionChart" height="200"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row 2 -->
+    <div class="row">
+        <div class="col-lg-6">
+            <div class="chart-container">
+                <h5>Learning Progress</h5>
+                <canvas id="progressChart" height="150"></canvas>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="chart-container">
+                <h5>Device Usage</h5>
+                <canvas id="deviceChart" height="150"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Engagement Heatmap -->
+    <div class="chart-container">
+        <h5>Weekly Engagement Heatmap</h5>
+        <div class="engagement-heatmap" id="engagementHeatmap">
+            <!-- Heatmap will be populated by JavaScript -->
+        </div>
+    </div>
+
+    <!-- Activity Feed and Top Performers -->
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="chart-container">
+                <h5>Recent Activity</h5>
+                <div class="activity-feed" id="activityFeed">
+                    {% for activity in recent_activities %}
+                    <div class="activity-item">
+                        <strong>{{ activity.user }}</strong> {{ activity.action }} 
+                        <span class="text-muted">{{ activity.timestamp }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="chart-container">
+                <h5>Top Performers</h5>
+                <div id="topPerformers">
+                    {% for performer in top_performers %}
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span>{{ performer.name }}</span>
+                        <span class="badge bg-success">{{ performer.points }} pts</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+<script>
+    // Chart configurations
+    const chartColors = {
+        primary: '#4CAF50',
+        secondary: '#2196F3',
+        warning: '#FF9800',
+        danger: '#F44336',
+        info: '#00BCD4'
+    };
+
+    // Engagement Chart
+    const engagementCtx = document.getElementById('engagementChart').getContext('2d');
+    const engagementChart = new Chart(engagementCtx, {
+        type: 'line',
+        data: {
+            labels: {{ engagement_labels | tojson }},
+            datasets: [{
+                label: 'Active Users',
+                data: {{ engagement_data | tojson }},
+                borderColor: chartColors.primary,
+                backgroundColor: 'rgba(76, 175, 80, 0.1)',
+                tension: 0.4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: true
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+
+    // Course Distribution Chart
+    const courseCtx = document.getElementById('courseDistributionChart').getContext('2d');
+    const courseChart = new Chart(courseCtx, {
+        type: 'doughnut',
+        data: {
+            labels: {{ course_labels | tojson }},
+            datasets: [{
+                data: {{ course_data | tojson }},
+                backgroundColor: [
+                    chartColors.primary,
+                    chartColors.secondary,
+                    chartColors.warning,
+                    chartColors.danger,
+                    chartColors.info
+                ]
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false
+        }
+    });
+
+    // Progress Chart
+    const progressCtx = document.getElementById('progressChart').getContext('2d');
+    const progressChart = new Chart(progressCtx, {
+        type: 'bar',
+        data: {
+            labels: {{ progress_labels | tojson }},
+            datasets: [{
+                label: 'Completed',
+                data: {{ completed_data | tojson }},
+                backgroundColor: chartColors.primary
+            }, {
+                label: 'In Progress',
+                data: {{ inprogress_data | tojson }},
+                backgroundColor: chartColors.warning
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                x: {
+                    stacked: true
+                },
+                y: {
+                    stacked: true,
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+
+    // Device Usage Chart
+    const deviceCtx = document.getElementById('deviceChart').getContext('2d');
+    const deviceChart = new Chart(deviceCtx, {
+        type: 'pie',
+        data: {
+            labels: {{ device_labels | tojson }},
+            datasets: [{
+                data: {{ device_data | tojson }},
+                backgroundColor: [
+                    chartColors.primary,
+                    chartColors.secondary,
+                    chartColors.info
+                ]
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false
+        }
+    });
+
+    // Generate Engagement Heatmap
+    function generateHeatmap() {
+        const heatmapData = {{ heatmap_data | tojson }};
+        const heatmapContainer = document.getElementById('engagementHeatmap');
+        
+        // Add day labels
+        const days = ['Time', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+        days.forEach((day, index) => {
+            const label = document.createElement('div');
+            label.className = 'heatmap-cell';
+            label.style.background = index === 0 ? '#333' : '#555';
+            label.textContent = day;
+            heatmapContainer.appendChild(label);
+        });
+
+        // Add heatmap cells
+        const hours = ['6AM', '9AM', '12PM', '3PM', '6PM', '9PM'];
+        hours.forEach((hour, hourIndex) => {
+            // Time label
+            const timeLabel = document.createElement('div');
+            timeLabel.className = 'heatmap-cell';
+            timeLabel.style.background = '#333';
+            timeLabel.textContent = hour;
+            heatmapContainer.appendChild(timeLabel);
+
+            // Day cells
+            for (let dayIndex = 0; dayIndex < 7; dayIndex++) {
+                const cell = document.createElement('div');
+                const value = heatmapData[hourIndex]?.[dayIndex] || 0;
+                const intensity = Math.min(value / 100, 1); // Normalize to 0-1
+                
+                cell.className = 'heatmap-cell';
+                cell.style.background = `rgba(76, 175, 80, ${intensity})`;
+                cell.textContent = value > 0 ? value : '';
+                cell.title = `${days[dayIndex + 1]} ${hour}: ${value} users`;
+                
+                heatmapContainer.appendChild(cell);
+            }
+        });
+    }
+
+    // Utility functions
+    function setDateRange(range) {
+        const today = new Date();
+        let startDate = new Date();
+        
+        switch(range) {
+            case 'today':
+                startDate = today;
+                break;
+            case 'week':
+                startDate.setDate(today.getDate() - 7);
+                break;
+            case 'month':
+                startDate.setMonth(today.getMonth() - 1);
+                break;
+            case 'year':
+                startDate.setFullYear(today.getFullYear() - 1);
+                break;
+        }
+        
+        document.getElementById('startDate').value = startDate.toISOString().split('T')[0];
+        document.getElementById('endDate').value = today.toISOString().split('T')[0];
+        applyFilters();
+    }
+
+    function applyFilters() {
+        const startDate = document.getElementById('startDate').value;
+        const endDate = document.getElementById('endDate').value;
+        
+        window.location.href = `/analytics?start_date=${startDate}&end_date=${endDate}`;
+    }
+
+    function refreshData() {
+        window.location.reload();
+    }
+
+    function exportData(format) {
+        const startDate = document.getElementById('startDate').value;
+        const endDate = document.getElementById('endDate').value;
+        
+        window.location.href = `/analytics/export?format=${format}&start_date=${startDate}&end_date=${endDate}`;
+    }
+
+    // Initialize heatmap on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        generateHeatmap();
+        
+        // Auto-refresh every 5 minutes
+        setInterval(refreshData, 300000);
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,775 @@
+{% extends "base.html" %}
+
+{% block title %}Language Settings - SaaS Institute{% endblock %}
+
+{% block extra_css %}
+<style>
+    .language-card {
+        background: white;
+        border-radius: 15px;
+        padding: 20px;
+        margin-bottom: 20px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        cursor: pointer;
+        border: 2px solid transparent;
+    }
+    
+    .language-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    }
+    
+    .language-card.active {
+        border-color: #4CAF50;
+        background: linear-gradient(135deg, rgba(76, 175, 80, 0.1), rgba(139, 195, 74, 0.1));
+    }
+    
+    .language-flag {
+        font-size: 3rem;
+        margin-bottom: 10px;
+        text-align: center;
+    }
+    
+    .language-name {
+        font-size: 1.2rem;
+        font-weight: bold;
+        margin-bottom: 5px;
+    }
+    
+    .language-native {
+        color: #666;
+        font-size: 0.9rem;
+        margin-bottom: 10px;
+    }
+    
+    .language-progress {
+        background: #f0f0f0;
+        border-radius: 10px;
+        height: 8px;
+        overflow: hidden;
+        margin: 10px 0;
+    }
+    
+    .language-progress-bar {
+        height: 100%;
+        background: linear-gradient(90deg, #4CAF50, #8BC34A);
+        border-radius: 10px;
+        transition: width 0.5s ease;
+    }
+    
+    .translation-status {
+        display: inline-block;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: bold;
+    }
+    
+    .status-complete {
+        background: #d4edda;
+        color: #155724;
+    }
+    
+    .status-partial {
+        background: #fff3cd;
+        color: #856404;
+    }
+    
+    .status-missing {
+        background: #f8d7da;
+        color: #721c24;
+    }
+    
+    .contribution-card {
+        background: white;
+        border-radius: 15px;
+        padding: 20px;
+        margin-bottom: 15px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        border-left: 4px solid #4CAF50;
+    }
+    
+    .contribution-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 15px;
+        margin-top: 15px;
+    }
+    
+    .stat-item {
+        text-align: center;
+        padding: 15px;
+        background: #f8f9fa;
+        border-radius: 10px;
+    }
+    
+    .stat-value {
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: #4CAF50;
+    }
+    
+    .stat-label {
+        color: #666;
+        font-size: 0.9rem;
+    }
+    
+    .translation-editor {
+        background: white;
+        border-radius: 15px;
+        padding: 20px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+    
+    .translation-item {
+        border-bottom: 1px solid #eee;
+        padding: 15px 0;
+    }
+    
+    .translation-item:last-child {
+        border-bottom: none;
+    }
+    
+    .translation-source {
+        background: #f8f9fa;
+        padding: 10px;
+        border-radius: 8px;
+        margin-bottom: 10px;
+        font-style: italic;
+        color: #666;
+    }
+    
+    .translation-target {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        resize: vertical;
+        min-height: 60px;
+    }
+    
+    .translation-target:focus {
+        outline: none;
+        border-color: #4CAF50;
+        box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.1);
+    }
+    
+    .quality-score {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 12px;
+        font-size: 0.8rem;
+        font-weight: bold;
+        margin-left: 10px;
+    }
+    
+    .quality-high {
+        background: #d4edda;
+        color: #155724;
+    }
+    
+    .quality-medium {
+        background: #fff3cd;
+        color: #856404;
+    }
+    
+    .quality-low {
+        background: #f8d7da;
+        color: #721c24;
+    }
+    
+    .filter-panel {
+        background: white;
+        padding: 20px;
+        border-radius: 15px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        margin-bottom: 20px;
+    }
+    
+    .language-search {
+        position: relative;
+    }
+    
+    .language-search input {
+        padding-left: 40px;
+    }
+    
+    .language-search::before {
+        content: '🔍';
+        position: absolute;
+        left: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Language Settings</h1>
+        <div class="btn-group">
+            <button class="btn btn-outline-primary" onclick="exportTranslations()">
+                <i class="fas fa-download"></i> Export
+            </button>
+            <button class="btn btn-outline-primary" onclick="importTranslations()">
+                <i class="fas fa-upload"></i> Import
+            </button>
+            <button class="btn btn-primary" onclick="addNewLanguage()">
+                <i class="fas fa-plus"></i> Add Language
+            </button>
+        </div>
+    </div>
+
+    <!-- Filter Panel -->
+    <div class="filter-panel">
+        <div class="row">
+            <div class="col-md-6">
+                <h5>Search Languages</h5>
+                <div class="language-search">
+                    <input type="text" class="form-control" placeholder="Search languages..." id="languageSearch">
+                </div>
+            </div>
+            <div class="col-md-6">
+                <h5>Filter by Status</h5>
+                <select class="form-select" id="statusFilter">
+                    <option value="">All Languages</option>
+                    <option value="active">Active</option>
+                    <option value="incomplete">Incomplete</option>
+                    <option value="missing">Missing Translations</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <!-- Current Language Setting -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="alert alert-info">
+                <h5><i class="fas fa-globe"></i> Current Language</h5>
+                <div class="d-flex align-items-center">
+                    <div class="language-flag">{{ current_language.flag }}</div>
+                    <div>
+                        <div class="language-name">{{ current_language.name }}</div>
+                        <div class="language-native">{{ current_language.native_name }}</div>
+                    </div>
+                    <div class="ms-auto">
+                        <button class="btn btn-primary" onclick="changeLanguage()">
+                            Change Language
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Available Languages -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <h3>Available Languages</h3>
+            <div class="row" id="languageGrid">
+                {% for language in available_languages %}
+                <div class="col-lg-3 col-md-6 mb-3 language-item" 
+                     data-language="{{ language.name }}"
+                     data-status="{{ language.translation_status }}">
+                    <div class="language-card {% if language.is_current %}active{% endif %}" 
+                         onclick="selectLanguage({{ language.id }})">
+                        <div class="language-flag">{{ language.flag }}</div>
+                        <div class="language-name">{{ language.name }}</div>
+                        <div class="language-native">{{ language.native_name }}</div>
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="translation-status status-{{ language.translation_status }}">
+                                {{ language.translation_status_text }}
+                            </span>
+                            {% if language.progress %}
+                            <small>{{ language.progress }}%</small>
+                            {% endif %}
+                        </div>
+                        {% if language.progress %}
+                        <div class="language-progress">
+                            <div class="language-progress-bar" style="width: {{ language.progress }}%"></div>
+                        </div>
+                        {% endif %}
+                        <div class="mt-2">
+                            <small class="text-muted">
+                                {{ language.translated_count }} / {{ language.total_count }} strings
+                            </small>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Translation Contribution -->
+    <div class="row mb-4">
+        <div class="col-lg-8">
+            <h3>Translation Contributions</h3>
+            {% for contribution in recent_contributions %}
+            <div class="contribution-card">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <h6>{{ contribution.language_name }}</h6>
+                        <p class="mb-1">{{ contribution.description }}</p>
+                        <small class="text-muted">Contributed by {{ contribution.user_name }} • {{ contribution.created_at }}</small>
+                    </div>
+                    <div class="text-end">
+                        <span class="badge bg-{{ contribution.status_color }}">{{ contribution.status }}</span>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="col-lg-4">
+            <h3>Your Contribution Stats</h3>
+            <div class="card">
+                <div class="card-body">
+                    <div class="contribution-stats">
+                        <div class="stat-item">
+                            <div class="stat-value">{{ user_contributions.total }}</div>
+                            <div class="stat-label">Total Contributions</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">{{ user_contributions.approved }}</div>
+                            <div class="stat-label">Approved</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">{{ user_contributions.pending }}</div>
+                            <div class="stat-label">Pending</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">{{ user_contributions.rank }}</div>
+                            <div class="stat-label">Contributor Rank</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Translation Editor -->
+    <div class="row">
+        <div class="col-12">
+            <h3>Translation Editor</h3>
+            <div class="translation-editor">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <select class="form-select d-inline-block w-auto" id="editorLanguage">
+                            <option value="">Select Language</option>
+                            {% for language in available_languages %}
+                            <option value="{{ language.id }}">{{ language.name }}</option>
+                            {% endfor %}
+                        </select>
+                        <select class="form-select d-inline-block w-auto ms-2" id="editorCategory">
+                            <option value="">All Categories</option>
+                            <option value="general">General</option>
+                            <option value="navigation">Navigation</option>
+                            <option value="courses">Courses</option>
+                            <option value="profile">Profile</option>
+                            <option value="errors">Error Messages</option>
+                        </select>
+                    </div>
+                    <div>
+                        <button class="btn btn-outline-primary" onclick="loadTranslations()">
+                            <i class="fas fa-refresh"></i> Load
+                        </button>
+                        <button class="btn btn-primary" onclick="saveTranslations()">
+                            <i class="fas fa-save"></i> Save All
+                        </button>
+                    </div>
+                </div>
+
+                <div id="translationItems">
+                    <!-- Translation items will be loaded here -->
+                    <div class="text-center text-muted py-5">
+                        <i class="fas fa-language fa-3x mb-3"></i>
+                        <p>Select a language and category to start translating</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Language Modal -->
+<div class="modal fade" id="addLanguageModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Add New Language</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="addLanguageForm">
+                    <div class="mb-3">
+                        <label for="languageName" class="form-label">Language Name</label>
+                        <input type="text" class="form-control" id="languageName" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="nativeName" class="form-label">Native Name</label>
+                        <input type="text" class="form-control" id="nativeName" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="languageCode" class="form-label">Language Code (ISO 639-1)</label>
+                        <input type="text" class="form-control" id="languageCode" placeholder="e.g., es, fr, de" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="flagEmoji" class="form-label">Flag Emoji</label>
+                        <input type="text" class="form-control" id="flagEmoji" placeholder="e.g., 🇪🇸, 🇫🇷, 🇩🇪">
+                    </div>
+                    <div class="mb-3">
+                        <label for="baseLanguage" class="form-label">Base Language</label>
+                        <select class="form-select" id="baseLanguage">
+                            {% for language in available_languages %}
+                            <option value="{{ language.id }}">{{ language.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="submitAddLanguage()">Add Language</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Change Language Modal -->
+<div class="modal fade" id="changeLanguageModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Change Display Language</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    {% for language in available_languages %}
+                    <div class="col-md-6 mb-3">
+                        <div class="language-card" onclick="setLanguage({{ language.id }})">
+                            <div class="language-flag">{{ language.flag }}</div>
+                            <div class="language-name">{{ language.name }}</div>
+                            <div class="language-native">{{ language.native_name }}</div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    let currentTranslations = [];
+
+    // Language management functions
+    function selectLanguage(languageId) {
+        window.location.href = `/language/set/${languageId}`;
+    }
+
+    function changeLanguage() {
+        const modal = new bootstrap.Modal(document.getElementById('changeLanguageModal'));
+        modal.show();
+    }
+
+    function setLanguage(languageId) {
+        fetch('/language/set', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCsrfToken()
+            },
+            body: JSON.stringify({
+                language_id: languageId
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showSuccess('Language changed successfully');
+                setTimeout(() => window.location.reload(), 1000);
+            } else {
+                showError(data.message);
+            }
+        });
+    }
+
+    function addNewLanguage() {
+        const modal = new bootstrap.Modal(document.getElementById('addLanguageModal'));
+        modal.show();
+    }
+
+    function submitAddLanguage() {
+        const formData = {
+            name: document.getElementById('languageName').value,
+            native_name: document.getElementById('nativeName').value,
+            code: document.getElementById('languageCode').value,
+            flag: document.getElementById('flagEmoji').value,
+            base_language_id: document.getElementById('baseLanguage').value
+        };
+
+        fetch('/language/add', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCsrfToken()
+            },
+            body: JSON.stringify(formData)
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showSuccess('Language added successfully');
+                bootstrap.Modal.getInstance(document.getElementById('addLanguageModal')).hide();
+                setTimeout(() => window.location.reload(), 1000);
+            } else {
+                showError(data.message);
+            }
+        });
+    }
+
+    // Translation editor functions
+    function loadTranslations() {
+        const languageId = document.getElementById('editorLanguage').value;
+        const category = document.getElementById('editorCategory').value;
+
+        if (!languageId) {
+            showError('Please select a language');
+            return;
+        }
+
+        fetch(`/language/translations/${languageId}?category=${category}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                currentTranslations = data.translations;
+                displayTranslations(data.translations);
+            } else {
+                showError(data.message);
+            }
+        });
+    }
+
+    function displayTranslations(translations) {
+        const container = document.getElementById('translationItems');
+        
+        if (translations.length === 0) {
+            container.innerHTML = `
+                <div class="text-center text-muted py-5">
+                    <i class="fas fa-check-circle fa-3x mb-3 text-success"></i>
+                    <p>All translations are complete for this language and category!</p>
+                </div>
+            `;
+            return;
+        }
+
+        container.innerHTML = translations.map((item, index) => `
+            <div class="translation-item">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <div class="flex-grow-1">
+                        <div class="translation-source">
+                            <strong>Source:</strong> ${item.source_text}
+                        </div>
+                        <textarea class="translation-target" 
+                                  id="translation-${index}" 
+                                  placeholder="Enter translation..."
+                                  data-key="${item.key}">${item.target_text || ''}</textarea>
+                    </div>
+                    <div class="ms-3">
+                        ${item.quality_score ? 
+                            `<span class="quality-score quality-${item.quality_level}">${item.quality_score}%</span>` : 
+                            ''}
+                    </div>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <small class="text-muted">Key: ${item.key}</small>
+                    <div>
+                        <button class="btn btn-sm btn-outline-secondary" onclick="autoTranslate(${index})">
+                            <i class="fas fa-robot"></i> Auto Translate
+                        </button>
+                        <button class="btn btn-sm btn-outline-primary" onclick="saveTranslation(${index})">
+                            <i class="fas fa-save"></i> Save
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function saveTranslations() {
+        const translations = [];
+        
+        document.querySelectorAll('.translation-target').forEach((textarea, index) => {
+            translations.push({
+                key: textarea.dataset.key,
+                text: textarea.value
+            });
+        });
+
+        fetch('/language/save-translations', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCsrfToken()
+            },
+            body: JSON.stringify({
+                language_id: document.getElementById('editorLanguage').value,
+                translations: translations
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showSuccess('Translations saved successfully');
+            } else {
+                showError(data.message);
+            }
+        });
+    }
+
+    function saveTranslation(index) {
+        const textarea = document.getElementById(`translation-${index}`);
+        const translation = {
+            key: textarea.dataset.key,
+            text: textarea.value
+        };
+
+        fetch('/language/save-translation', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCsrfToken()
+            },
+            body: JSON.stringify({
+                language_id: document.getElementById('editorLanguage').value,
+                translation: translation
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showSuccess('Translation saved');
+            } else {
+                showError(data.message);
+            }
+        });
+    }
+
+    function autoTranslate(index) {
+        const textarea = document.getElementById(`translation-${index}`);
+        const sourceText = currentTranslations[index].source_text;
+        
+        fetch('/language/auto-translate', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCsrfToken()
+            },
+            body: JSON.stringify({
+                language_id: document.getElementById('editorLanguage').value,
+                text: sourceText
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                textarea.value = data.translation;
+                showSuccess('Auto-translated successfully');
+            } else {
+                showError(data.message);
+            }
+        });
+    }
+
+    // Import/Export functions
+    function exportTranslations() {
+        const languageId = document.getElementById('editorLanguage').value;
+        if (!languageId) {
+            showError('Please select a language first');
+            return;
+        }
+        
+        window.location.href = `/language/export/${languageId}`;
+    }
+
+    function importTranslations() {
+        const input = document.createElement('input');
+        input.type = 'file';
+        input.accept = '.json,.csv,.xlsx';
+        input.onchange = function(e) {
+            const file = e.target.files[0];
+            const formData = new FormData();
+            formData.append('file', file);
+            formData.append('language_id', document.getElementById('editorLanguage').value);
+            
+            fetch('/language/import', {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-CSRFToken': getCsrfToken()
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showSuccess('Translations imported successfully');
+                    loadTranslations();
+                } else {
+                    showError(data.message);
+                }
+            });
+        };
+        input.click();
+    }
+
+    // Search and filter functions
+    function setupSearchAndFilter() {
+        const searchInput = document.getElementById('languageSearch');
+        const statusFilter = document.getElementById('statusFilter');
+        
+        searchInput?.addEventListener('input', filterLanguages);
+        statusFilter?.addEventListener('change', filterLanguages);
+    }
+
+    function filterLanguages() {
+        const searchTerm = document.getElementById('languageSearch').value.toLowerCase();
+        const statusFilter = document.getElementById('statusFilter').value;
+        
+        document.querySelectorAll('.language-item').forEach(item => {
+            const language = item.dataset.language.toLowerCase();
+            const status = item.dataset.status;
+            
+            const matchesSearch = language.includes(searchTerm);
+            const matchesStatus = !statusFilter || status === statusFilter;
+            
+            item.style.display = matchesSearch && matchesStatus ? 'block' : 'none';
+        });
+    }
+
+    // Utility functions
+    function getCsrfToken() {
+        return document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+    }
+
+    function showSuccess(message) {
+        // Show success toast
+        console.log('Success:', message);
+    }
+
+    function showError(message) {
+        // Show error toast
+        console.error('Error:', message);
+        alert(message); // Simple error display for now
+    }
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', function() {
+        setupSearchAndFilter();
+    });
+</script>
+{% endblock %}

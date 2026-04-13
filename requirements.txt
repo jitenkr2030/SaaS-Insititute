@@ -20,3 +20,13 @@ psutil
 geoip2
 redis
 celery
+requests
+openpyxl
+plotly
+aiortc
+aiofiles
+pytz
+babel
+boto3
+google-cloud-storage
+google-auth
