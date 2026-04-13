@@ -30,3 +30,6 @@ babel
 boto3
 google-cloud-storage
 google-auth
+azure-storage-blob
+pillow
+websockets

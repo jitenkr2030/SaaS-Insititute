@@ -1,0 +1,654 @@
+{% extends "base.html" %}
+
+{% block title %}Language Settings - SaaS Institute{% endblock %}
+
+{% block extra_css %}
+<style>
+.language-container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.language-header {
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+.language-card {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    padding: 30px;
+    margin-bottom: 30px;
+}
+
+.current-language {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 8px;
+    margin-bottom: 30px;
+}
+
+.language-info {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.language-flag {
+    font-size: 2.5rem;
+}
+
+.language-details h3 {
+    margin: 0 0 8px 0;
+    font-size: 1.3rem;
+}
+
+.language-details p {
+    margin: 0;
+    opacity: 0.9;
+}
+
+.change-btn {
+    background: rgba(255,255,255,0.2);
+    color: white;
+    border: 1px solid rgba(255,255,255,0.3);
+    padding: 10px 20px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.change-btn:hover {
+    background: rgba(255,255,255,0.3);
+}
+
+.language-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 16px;
+    margin-bottom: 30px;
+}
+
+.language-option {
+    display: flex;
+    align-items: center;
+    padding: 16px;
+    border: 2px solid #e5e7eb;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.language-option:hover {
+    border-color: #2563eb;
+    background-color: #eff6ff;
+}
+
+.language-option.selected {
+    border-color: #2563eb;
+    background-color: #eff6ff;
+}
+
+.lang-flag {
+    font-size: 2rem;
+    margin-right: 12px;
+}
+
+.lang-info {
+    flex: 1;
+}
+
+.lang-name {
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+
+.lang-native {
+    font-size: 0.9rem;
+    color: #6b7280;
+}
+
+.translation-status {
+    background: #f8fafc;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 30px;
+}
+
+.status-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+}
+
+.status-title {
+    font-weight: 600;
+    color: #1f2937;
+}
+
+.completion-percentage {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #2563eb;
+}
+
+.progress-bar {
+    background: #e5e7eb;
+    height: 10px;
+    border-radius: 5px;
+    overflow: hidden;
+    margin-bottom: 16px;
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #2563eb, #3b82f6);
+    transition: width 0.3s ease;
+}
+
+.translation-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 16px;
+}
+
+.stat-item {
+    text-align: center;
+    padding: 12px;
+    background: white;
+    border-radius: 6px;
+}
+
+.stat-value {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #1f2937;
+    margin-bottom: 4px;
+}
+
+.stat-label {
+    font-size: 0.9rem;
+    color: #6b7280;
+}
+
+.contribution-section {
+    background: #f8fafc;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 30px;
+}
+
+.contribution-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+}
+
+.contribute-btn {
+    background: #10b981;
+    color: white;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: background-color 0.2s ease;
+}
+
+.contribute-btn:hover {
+    background: #059669;
+}
+
+.recent-contributions {
+    margin-top: 20px;
+}
+
+.contribution-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px;
+    background: white;
+    border-radius: 6px;
+    margin-bottom: 8px;
+}
+
+.contribution-info {
+    flex: 1;
+}
+
+.contribution-key {
+    font-family: monospace;
+    background: #f3f4f6;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 0.9rem;
+    margin-bottom: 4px;
+}
+
+.contribution-meta {
+    font-size: 0.8rem;
+    color: #6b7280;
+}
+
+.contribution-status {
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    font-weight: 500;
+}
+
+.status-pending {
+    background-color: #fef3c7;
+    color: #92400e;
+}
+
+.status-approved {
+    background-color: #dcfce7;
+    color: #166534;
+}
+
+.status-rejected {
+    background-color: #fecaca;
+    color: #991b1b;
+}
+
+.modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.5);
+    z-index: 1000;
+}
+
+.modal-content {
+    background: white;
+    border-radius: 12px;
+    width: 90%;
+    max-width: 500px;
+    margin: 50px auto;
+    padding: 30px;
+    position: relative;
+}
+
+.modal-close {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    cursor: pointer;
+    color: #6b7280;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 500;
+    color: #374151;
+}
+
+.form-control {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    font-size: 1rem;
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
+textarea.form-control {
+    resize: vertical;
+    min-height: 100px;
+}
+
+.btn-primary {
+    background: #2563eb;
+    color: white;
+    padding: 12px 24px;
+    border: none;
+    border-radius: 6px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.btn-primary:hover {
+    background: #1d4ed8;
+}
+
+.btn-secondary {
+    background: #6b7280;
+    color: white;
+    padding: 12px 24px;
+    border: none;
+    border-radius: 6px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.btn-secondary:hover {
+    background: #4b5563;
+}
+
+@media (max-width: 768px) {
+    .language-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .translation-stats {
+        grid-template-columns: 1fr 1fr;
+    }
+    
+    .current-language {
+        flex-direction: column;
+        text-align: center;
+        gap: 16px;
+    }
+    
+    .contribution-header {
+        flex-direction: column;
+        gap: 16px;
+        align-items: flex-start;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="language-container">
+    <div class="language-header">
+        <h1>Language Settings</h1>
+        <p>Choose your preferred language and help translate the platform</p>
+    </div>
+
+    <!-- Current Language -->
+    <div class="language-card">
+        <div class="current-language">
+            <div class="language-info">
+                <div class="language-flag">{{ current_language.flag|safe }}</div>
+                <div class="language-details">
+                    <h3>{{ current_language.english_name }}</h3>
+                    <p>{{ current_language.native_name }}</p>
+                </div>
+            </div>
+            <button class="change-btn" onclick="openLanguageModal()">Change Language</button>
+        </div>
+
+        <!-- Translation Status -->
+        <div class="translation-status">
+            <div class="status-header">
+                <div class="status-title">Translation Progress for {{ current_language.english_name }}</div>
+                <div class="completion-percentage">{{ translation_status.completion_percentage }}%</div>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: {{ translation_status.completion_percentage }}%"></div>
+            </div>
+            <div class="translation-stats">
+                <div class="stat-item">
+                    <div class="stat-value">{{ translation_status.total_translated }}</div>
+                    <div class="stat-label">Translated</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">{{ translation_status.total_strings }}</div>
+                    <div class="stat-label">Total Strings</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">{{ translation_status.pending_review }}</div>
+                    <div class="stat-label">Pending Review</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value">{{ translation_status.contributors }}</div>
+                    <div class="stat-label">Contributors</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contribute Section -->
+        <div class="contribution-section">
+            <div class="contribution-header">
+                <div>
+                    <h3>Contribute to Translation</h3>
+                    <p>Help us translate the platform to your language</p>
+                </div>
+                <button class="contribute-btn" onclick="openContributionModal()">Add Translation</button>
+            </div>
+            
+            <div class="recent-contributions">
+                <h4>Recent Contributions</h4>
+                {% for contribution in recent_contributions %}
+                <div class="contribution-item">
+                    <div class="contribution-info">
+                        <div class="contribution-key">{{ contribution.translation_key }}</div>
+                        <div class="contribution-meta">
+                            By {{ contribution.contributor.name }} • {{ contribution.created_at.strftime('%b %d, %Y') }}
+                        </div>
+                    </div>
+                    <span class="contribution-status status-{{ contribution.status }}">
+                        {{ contribution.status.title() }}
+                    </span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Available Languages -->
+    <div class="language-card">
+        <h3>Available Languages</h3>
+        <div class="language-grid">
+            {% for language in available_languages %}
+            <div class="language-option {% if language.id == current_language.id %}selected{% endif %}" 
+                 onclick="selectLanguage({{ language.id }}, '{{ language.code }}')">
+                <div class="lang-flag">{{ language.flag|safe }}</div>
+                <div class="lang-info">
+                    <div class="lang-name">{{ language.english_name }}</div>
+                    <div class="lang-native">{{ language.native_name }}</div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- Language Change Modal -->
+<div id="languageModal" class="modal">
+    <div class="modal-content">
+        <button class="modal-close" onclick="closeLanguageModal()">&times;</button>
+        <h2>Change Language</h2>
+        <p>Select your preferred language:</p>
+        
+        <div class="language-grid" style="margin: 20px 0;">
+            {% for language in available_languages %}
+            <div class="language-option" onclick="confirmLanguageChange({{ language.id }}, '{{ language.code }}')">
+                <div class="lang-flag">{{ language.flag|safe }}</div>
+                <div class="lang-info">
+                    <div class="lang-name">{{ language.english_name }}</div>
+                    <div class="lang-native">{{ language.native_name }}</div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <div style="display: flex; gap: 10px; justify-content: flex-end;">
+            <button class="btn-secondary" onclick="closeLanguageModal()">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<!-- Contribution Modal -->
+<div id="contributionModal" class="modal">
+    <div class="modal-content">
+        <button class="modal-close" onclick="closeContributionModal()">&times;</button>
+        <h2>Add Translation</h2>
+        <form id="contributionForm" onsubmit="submitContribution(event)">
+            <div class="form-group">
+                <label class="form-label">Translation Key</label>
+                <input type="text" name="key" class="form-control" required 
+                       placeholder="e.g., nav.dashboard, welcome.message">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">English Text</label>
+                <textarea name="english_text" class="form-control" required 
+                          placeholder="The original English text"></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Translation</label>
+                <textarea name="translation" class="form-control" required 
+                          placeholder="The translated text in {{ current_language.english_name }}"></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Context (Optional)</label>
+                <textarea name="context" class="form-control" 
+                          placeholder="Where this text is used or any additional context"></textarea>
+            </div>
+            
+            <div style="display: flex; gap: 10px; justify-content: flex-end;">
+                <button type="button" class="btn-secondary" onclick="closeContributionModal()">Cancel</button>
+                <button type="submit" class="btn-primary">Submit Translation</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function openLanguageModal() {
+    document.getElementById('languageModal').style.display = 'block';
+}
+
+function closeLanguageModal() {
+    document.getElementById('languageModal').style.display = 'none';
+}
+
+function openContributionModal() {
+    document.getElementById('contributionModal').style.display = 'block';
+}
+
+function closeContributionModal() {
+    document.getElementById('contributionModal').style.display = 'none';
+    document.getElementById('contributionForm').reset();
+}
+
+function selectLanguage(languageId, languageCode) {
+    // Remove selected class from all options
+    document.querySelectorAll('.language-option').forEach(option => {
+        option.classList.remove('selected');
+    });
+    
+    // Add selected class to clicked option
+    event.currentTarget.classList.add('selected');
+    
+    // Store selection
+    window.selectedLanguage = { id: languageId, code: languageCode };
+}
+
+function confirmLanguageChange(languageId, languageCode) {
+    if (confirm('Change the interface language? This will reload the page.')) {
+        fetch('/api/language/change-language', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                language_id: languageId,
+                language_code: languageCode
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Reload page to apply language change
+                window.location.reload();
+            } else {
+                alert('Error changing language: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('Error changing language');
+        });
+    }
+    
+    closeLanguageModal();
+}
+
+function submitContribution(event) {
+    event.preventDefault();
+    
+    const formData = new FormData(event.target);
+    const data = Object.fromEntries(formData);
+    
+    fetch('/api/language/submit-translation', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(data)
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert('Translation submitted successfully! It will be reviewed before being published.');
+            closeContributionModal();
+            window.location.reload();
+        } else {
+            alert('Error submitting translation: ' + data.message);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Error submitting translation');
+    });
+}
+
+// Close modals when clicking outside
+window.onclick = function(event) {
+    const languageModal = document.getElementById('languageModal');
+    const contributionModal = document.getElementById('contributionModal');
+    
+    if (event.target === languageModal) {
+        closeLanguageModal();
+    }
+    if (event.target === contributionModal) {
+        closeContributionModal();
+    }
+}
+
+// Animate progress bar on page load
+document.addEventListener('DOMContentLoaded', function() {
+    const progressBar = document.querySelector('.progress-fill');
+    const width = progressBar.style.width;
+    progressBar.style.width = '0%';
+    setTimeout(() => {
+        progressBar.style.width = width;
+    }, 100);
+});
+</script>
+{% endblock %}

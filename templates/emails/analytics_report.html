@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics Report - SaaS Institute</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 700px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f4f4f4;
+        }
+        .container {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+        .header {
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 2rem;
+            font-weight: 300;
+        }
+        .header p {
+            margin: 10px 0 0 0;
+            opacity: 0.9;
+        }
+        .content {
+            padding: 40px 30px;
+        }
+        .report-period {
+            background: #f8f9fa;
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            border-left: 4px solid #2563eb;
+        }
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin: 30px 0;
+        }
+        .metric-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .metric-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #2563eb;
+            margin-bottom: 5px;
+        }
+        .metric-label {
+            font-size: 0.9rem;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .metric-change {
+            font-size: 0.8rem;
+            margin-top: 5px;
+        }
+        .positive {
+            color: #10b981;
+        }
+        .negative {
+            color: #ef4444;
+        }
+        .chart-placeholder {
+            background: #f8f9fa;
+            border: 2px dashed #dee2e6;
+            border-radius: 8px;
+            padding: 40px;
+            text-align: center;
+            margin: 20px 0;
+            color: #6c757d;
+        }
+        .section-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #333;
+            margin: 30px 0 15px 0;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e9ecef;
+        }
+        .course-list {
+            margin: 20px 0;
+        }
+        .course-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+        .course-name {
+            font-weight: 500;
+            color: #333;
+        }
+        .course-stats {
+            display: flex;
+            gap: 15px;
+            font-size: 0.9rem;
+            color: #666;
+        }
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #10b981, #34d399);
+            transition: width 0.3s ease;
+        }
+        .insights-box {
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            border: 1px solid #bae6fd;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 30px 0;
+        }
+        .insights-box h4 {
+            color: #0369a1;
+            margin: 0 0 15px 0;
+        }
+        .insight-item {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+        .insight-icon {
+            color: #0284c7;
+            margin-right: 10px;
+            margin-top: 2px;
+        }
+        .cta-button {
+            display: inline-block;
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            color: white;
+            padding: 15px 30px;
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: 600;
+            margin: 20px 0;
+            text-align: center;
+        }
+        .footer {
+            background: #f8f9fa;
+            padding: 20px;
+            text-align: center;
+            border-top: 1px solid #e9ecef;
+        }
+        .footer-links {
+            margin: 15px 0;
+        }
+        .footer-links a {
+            color: #2563eb;
+            text-decoration: none;
+            margin: 0 10px;
+        }
+        @media (max-width: 600px) {
+            .metrics-grid {
+                grid-template-columns: 1fr;
+            }
+            .course-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+            .course-stats {
+                width: 100%;
+                justify-content: space-between;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Analytics Report</h1>
+            <p>Your learning performance insights</p>
+        </div>
+        
+        <div class="content">
+            <div class="report-period">
+                <strong>Report Period:</strong> {{ start_date }} to {{ end_date }}
+            </div>
+            
+            <h3 class="section-title">Key Performance Metrics</h3>
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-value">{{ total_learning_time }}h</div>
+                    <div class="metric-label">Total Learning Time</div>
+                    <div class="metric-change {{ learning_time_trend }}">
+                        {{ learning_time_change }}% from last period
+                    </div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value">{{ courses_completed }}</div>
+                    <div class="metric-label">Courses Completed</div>
+                    <div class="metric-change {{ courses_trend }}">
+                        {{ courses_change }}% from last period
+                    </div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value">{{ average_score }}%</div>
+                    <div class="metric-label">Average Score</div>
+                    <div class="metric-change {{ score_trend }}">
+                        {{ score_change }}% from last period
+                    </div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value">{{ current_streak }}</div>
+                    <div class="metric-label">Current Streak</div>
+                    <div class="metric-change positive">
+                        {{ streak_days }} days this month
+                    </div>
+                </div>
+            </div>
+            
+            <h3 class="section-title">Learning Progress</h3>
+            <div class="chart-placeholder">
+                📈 Learning activity chart would be displayed here
+                <br><small>Daily learning hours and course progress over time</small>
+            </div>
+            
+            <h3 class="section-title">Course Performance</h3>
+            <div class="course-list">
+                {% for course in top_courses %}
+                <div class="course-item">
+                    <div>
+                        <div class="course-name">{{ course.name }}</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: {{ course.progress }}%"></div>
+                        </div>
+                        <small>Progress: {{ course.progress }}%</small>
+                    </div>
+                    <div class="course-stats">
+                        <span>⏱️ {{ course.time_spent }}h</span>
+                        <span>📊 {{ course.score }}%</span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <div class="insights-box">
+                <h4>💡 Key Insights</h4>
+                {% for insight in insights %}
+                <div class="insight-item">
+                    <span class="insight-icon">✓</span>
+                    <span>{{ insight }}</span>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <h3 class="section-title">Achievements Unlocked</h3>
+            <div style="display: flex; gap: 15px; flex-wrap: wrap; margin: 20px 0;">
+                {% for achievement in achievements %}
+                <div style="background: #fef3c7; padding: 10px 15px; border-radius: 20px; font-size: 0.9rem;">
+                    🏆 {{ achievement }}
+                </div>
+                {% endfor %}
+            </div>
+            
+            <div style="text-align: center;">
+                <a href="{{ dashboard_link }}" class="cta-button">View Full Dashboard</a>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p><strong>Keep up the great work!</strong></p>
+            <p style="font-size: 0.9rem; color: #666; margin: 15px 0;">
+                Your dedication to learning is inspiring. Continue your journey to excellence!
+            </p>
+            <div class="footer-links">
+                <a href="#">Dashboard</a>
+                <a href="#">Courses</a>
+                <a href="#">Settings</a>
+                <a href="#">Help</a>
+            </div>
+            <p style="margin: 20px 0 0 0; font-size: 0.8rem; color: #999;">
+                © 2024 SaaS Institute. All rights reserved.
+            </p>
+        </div>
+    </div>
+</body>
+</html>

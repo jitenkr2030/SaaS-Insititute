@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Live Session Reminder - {{ session_title }}</title>
+    <title>Live Session Reminder - SaaS Institute</title>
     <style>
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -14,103 +14,86 @@
             padding: 20px;
             background-color: #f4f4f4;
         }
+        .container {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
         .header {
-            background: linear-gradient(135deg, #ff6b6b 0%, #feca57 100%);
+            background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
             color: white;
             padding: 30px;
             text-align: center;
-            border-radius: 10px 10px 0 0;
         }
-        .logo {
+        .header h1 {
+            margin: 0;
             font-size: 2rem;
-            font-weight: bold;
-            margin-bottom: 10px;
+            font-weight: 300;
+        }
+        .live-badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            margin-top: 10px;
         }
         .content {
-            background: white;
-            padding: 40px;
-            border-radius: 0 0 10px 10px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 40px 30px;
         }
         .session-info {
             background: #f8f9fa;
             padding: 25px;
             border-radius: 10px;
             margin: 20px 0;
-            border-left: 4px solid #ff6b6b;
+            border-left: 4px solid #dc2626;
         }
         .session-title {
-            font-size: 1.5rem;
-            color: #2c3e50;
-            margin-bottom: 15px;
+            font-size: 1.4rem;
             font-weight: 600;
+            color: #333;
+            margin: 0 0 15px 0;
         }
-        .session-detail {
+        .session-details {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .detail-item {
             display: flex;
             align-items: center;
-            margin-bottom: 10px;
-            font-size: 1rem;
+            gap: 10px;
         }
-        .session-detail i {
-            width: 20px;
-            color: #ff6b6b;
-            margin-right: 10px;
+        .detail-icon {
+            width: 40px;
+            height: 40px;
+            background: #fee2e2;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
         }
-        .countdown-timer {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            padding: 20px;
-            border-radius: 10px;
-            text-align: center;
-            margin: 20px 0;
+        .detail-text {
+            flex: 1;
         }
-        .countdown-label {
-            font-size: 0.9rem;
-            opacity: 0.9;
-            margin-bottom: 10px;
+        .detail-label {
+            font-size: 0.8rem;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 1px;
         }
-        .countdown-time {
-            font-size: 2rem;
-            font-weight: bold;
-        }
-        .join-button {
-            display: inline-block;
-            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
-            color: white;
-            padding: 15px 30px;
-            text-decoration: none;
-            border-radius: 25px;
+        .detail-value {
             font-weight: 600;
-            margin: 20px 0;
-            transition: all 0.3s ease;
-            text-align: center;
-        }
-        .join-button:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 15px rgba(40, 167, 69, 0.4);
-        }
-        .preparation-tips {
-            background: #e3f2fd;
-            padding: 20px;
-            border-radius: 10px;
-            margin: 20px 0;
-        }
-        .preparation-tips h4 {
-            color: #1976d2;
-            margin-bottom: 15px;
-        }
-        .preparation-tips ul {
-            margin: 0;
-            padding-left: 20px;
-        }
-        .preparation-tips li {
-            margin-bottom: 8px;
-            color: #424242;
+            color: #333;
         }
         .instructor-info {
             display: flex;
             align-items: center;
-            background: #f8f9fa;
+            gap: 15px;
+            background: #fef3c7;
             padding: 15px;
             border-radius: 8px;
             margin: 20px 0;
@@ -119,218 +102,237 @@
             width: 50px;
             height: 50px;
             border-radius: 50%;
-            margin-right: 15px;
-            background: #667eea;
-            color: white;
+            background: #f59e0b;
             display: flex;
             align-items: center;
             justify-content: center;
+            color: white;
+            font-weight: bold;
             font-size: 1.2rem;
         }
-        .instructor-details {
-            flex: 1;
+        .instructor-details h4 {
+            margin: 0 0 5px 0;
+            color: #333;
         }
-        .instructor-name {
-            font-weight: 600;
-            color: #2c3e50;
-            margin-bottom: 5px;
-        }
-        .instructor-title {
-            color: #6c757d;
+        .instructor-details p {
+            margin: 0;
             font-size: 0.9rem;
+            color: #666;
+        }
+        .countdown-timer {
+            background: linear-gradient(135deg, #1f2937 0%, #111827 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 10px;
+            text-align: center;
+            margin: 30px 0;
+        }
+        .countdown-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            margin-bottom: 10px;
+        }
+        .countdown-time {
+            font-size: 2.5rem;
+            font-weight: bold;
+            font-family: 'Courier New', monospace;
+        }
+        .preparation checklist {
+            background: #f0f9ff;
+            border: 1px solid #bae6fd;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 30px 0;
+        }
+        .checklist h4 {
+            color: #0369a1;
+            margin: 0 0 15px 0;
+        }
+        .checklist-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .checklist-item input[type="checkbox"] {
+            margin-right: 10px;
+        }
+        .cta-button {
+            display: inline-block;
+            background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+            color: white;
+            padding: 15px 30px;
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: 600;
+            margin: 20px 0;
+            text-align: center;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        .secondary-button {
+            display: inline-block;
+            background: #6b7280;
+            color: white;
+            padding: 12px 25px;
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: 500;
+            margin: 10px 0;
+            text-align: center;
         }
         .footer {
+            background: #f8f9fa;
+            padding: 20px;
             text-align: center;
-            margin-top: 30px;
-            padding-top: 20px;
             border-top: 1px solid #e9ecef;
-            color: #6c757d;
-            font-size: 0.9rem;
         }
-        .calendar-links {
-            text-align: center;
-            margin: 20px 0;
+        .footer-links {
+            margin: 15px 0;
         }
-        .calendar-button {
-            display: inline-block;
-            background: #667eea;
-            color: white;
-            padding: 10px 20px;
+        .footer-links a {
+            color: #dc2626;
             text-decoration: none;
-            border-radius: 20px;
-            font-size: 0.9rem;
-            margin: 0 5px;
-            transition: background-color 0.2s ease;
+            margin: 0 10px;
         }
-        .calendar-button:hover {
-            background: #764ba2;
-        }
-        .reminder-settings {
-            background: #fff3cd;
+        .calendar-link {
+            background: #f3f4f6;
             padding: 15px;
             border-radius: 8px;
+            text-align: center;
             margin: 20px 0;
-            border-left: 4px solid #ffc107;
         }
-        .reminder-settings p {
-            margin: 0;
-            color: #856404;
+        .calendar-link a {
+            color: #dc2626;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        @media (max-width: 600px) {
+            .session-details {
+                grid-template-columns: 1fr;
+            }
+            .instructor-info {
+                flex-direction: column;
+                text-align: center;
+            }
         }
     </style>
 </head>
 <body>
-    <div class="header">
-        <div class="logo">🎓 SaaS Institute</div>
-        <div>Live Session Reminder</div>
-    </div>
-
-    <div class="content">
-        <h1>🔔 Your Live Session is Starting Soon!</h1>
+    <div class="container">
+        <div class="header">
+            <h1>🔴 Live Session Reminder</h1>
+            <div class="live-badge">● STARTING SOON</div>
+        </div>
         
-        <p>Hi {{ user_name }}, this is a friendly reminder that you're registered for an upcoming live session. Get ready to learn and interact in real-time!</p>
-
-        <div class="session-info">
-            <div class="session-title">{{ session_title }}</div>
+        <div class="content">
+            <p style="font-size: 1.1rem; color: #555; margin-bottom: 30px;">
+                Hi {{ user_name }},<br><br>
+                Get ready! Your live session is about to begin. Don't miss this opportunity to learn and interact in real-time.
+            </p>
             
-            <div class="session-detail">
-                <i class="fas fa-calendar"></i>
-                <span>{{ session_date }}</span>
+            <div class="session-info">
+                <h2 class="session-title">{{ session_title }}</h2>
+                
+                <div class="session-details">
+                    <div class="detail-item">
+                        <div class="detail-icon">📅</div>
+                        <div class="detail-text">
+                            <div class="detail-label">Date</div>
+                            <div class="detail-value">{{ session_date }}</div>
+                        </div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-icon">⏰</div>
+                        <div class="detail-text">
+                            <div class="detail-label">Time</div>
+                            <div class="detail-value">{{ session_time }}</div>
+                        </div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-icon">⏱️</div>
+                        <div class="detail-text">
+                            <div class="detail-label">Duration</div>
+                            <div class="detail-value">{{ session_duration }}</div>
+                        </div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-icon">👥</div>
+                        <div class="detail-text">
+                            <div class="detail-label">Participants</div>
+                            <div class="detail-value">{{ participant_count }} registered</div>
+                        </div>
+                    </div>
+                </div>
             </div>
             
-            <div class="session-detail">
-                <i class="fas fa-clock"></i>
-                <span>{{ session_time }} ({{ timezone }})</span>
+            <div class="countdown-timer">
+                <div class="countdown-label">Session starts in</div>
+                <div class="countdown-time">{{ countdown_time }}</div>
             </div>
             
-            <div class="session-detail">
-                <i class="fas fa-hourglass-half"></i>
-                <span>Duration: {{ duration }} minutes</span>
+            <div class="instructor-info">
+                <div class="instructor-avatar">{{ instructor_initials }}</div>
+                <div class="instructor-details">
+                    <h4>{{ instructor_name }}</h4>
+                    <p>{{ instructor_title }} • {{ instructor_company }}</p>
+                </div>
             </div>
             
-            {% if session_password %}
-            <div class="session-detail">
-                <i class="fas fa-key"></i>
-                <span>Password: {{ session_password }}</span>
+            <div class="preparation-checklist">
+                <h4>📋 Before You Join</h4>
+                <div class="checklist-item">
+                    <input type="checkbox" id="mic">
+                    <label for="mic">Test your microphone</label>
+                </div>
+                <div class="checklist-item">
+                    <input type="checkbox" id="camera">
+                    <label for="camera">Check your camera (optional)</label>
+                </div>
+                <div class="checklist-item">
+                    <input type="checkbox" id="internet">
+                    <label for="internet">Ensure stable internet connection</label>
+                </div>
+                <div class="checklist-item">
+                    <input type="checkbox" id="notes">
+                    <label for="notes">Prepare questions and have notebook ready</label>
+                </div>
             </div>
-            {% endif %}
             
-            <div class="session-detail">
-                <i class="fas fa-users"></i>
-                <span>{{ current_participants }}/{{ max_participants }} participants registered</span>
+            <div style="text-align: center;">
+                <a href="{{ join_link }}" class="cta-button">Join Live Session Now</a>
+                <br>
+                <a href="{{ calendar_link }}" class="secondary-button">Add to Calendar</a>
+            </div>
+            
+            <div class="calendar-link">
+                <p style="margin: 0; font-size: 0.9rem; color: #666;">
+                    Can't make it? <a href="{{ reschedule_link }}">Request reschedule</a> or 
+                    <a href="{{ recording_link }}">get recording access</a>
+                </p>
+            </div>
+            
+            <div style="background: #fef3c7; padding: 15px; border-radius: 8px; margin: 30px 0;">
+                <h4 style="color: #92400e; margin: 0 0 10px 0;">💡 Pro Tips</h4>
+                <ul style="margin: 0; padding-left: 20px; color: #555;">
+                    <li>Join 5 minutes early to settle in</li>
+                    <li>Use the chat feature to ask questions</li>
+                    <li>Enable notifications to stay updated</li>
+                    <li>Network with other participants</li>
+                </ul>
             </div>
         </div>
-
-        <div class="countdown-timer">
-            <div class="countdown-label">Session starts in</div>
-            <div class="countdown-time" id="countdown">{{ countdown }}</div>
-        </div>
-
-        <div style="text-align: center; margin: 30px 0;">
-            <a href="{{ join_url }}" class="join-button">
-                🎥 Join Live Session Now
-            </a>
-        </div>
-
-        <div class="calendar-links">
-            <a href="{{ google_calendar_url }}" class="calendar-button">
-                📅 Add to Google Calendar
-            </a>
-            <a href="{{ outlook_calendar_url }}" class="calendar-button">
-                📅 Add to Outlook
-            </a>
-        </div>
-
-        {% if instructor_name %}
-        <div class="instructor-info">
-            <div class="instructor-avatar">
-                {{ instructor_name[0].upper() }}
+        
+        <div class="footer">
+            <p><strong>Need technical help?</strong></p>
+            <div class="footer-links">
+                <a href="#">System Check</a>
+                <a href="#">FAQ</a>
+                <a href="#">Contact Support</a>
             </div>
-            <div class="instructor-details">
-                <div class="instructor-name">{{ instructor_name }}</div>
-                <div class="instructor-title">{{ instructor_title }}</div>
-            </div>
-        </div>
-        {% endif %}
-
-        <div class="preparation-tips">
-            <h4>📝 How to Prepare</h4>
-            <ul>
-                <li>Test your microphone and camera 10 minutes before the session</li>
-                <li>Ensure you have a stable internet connection</li>
-                <li>Close unnecessary applications to optimize performance</li>
-                <li>Prepare any questions you'd like to ask the instructor</li>
-                <li>Find a quiet, well-lit space for the best experience</li>
-                {% if requires_materials %}
-                <li>Download or prepare required materials: {{ required_materials }}</li>
-                {% endif %}
-            </ul>
-        </div>
-
-        {% if session_description %}
-        <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin: 20px 0;">
-            <h4>📋 About This Session</h4>
-            <p>{{ session_description }}</p>
-        </div>
-        {% endif %}
-
-        <div class="reminder-settings">
-            <p>
-                <strong>🔔 Reminder Settings:</strong> You're receiving this reminder because you enrolled in this live session. 
-                <a href="{{ notification_settings_url }}" style="color: #856404;">Manage your notification preferences</a>.
+            <p style="margin: 20px 0 0 0; font-size: 0.8rem; color: #999;">
+                © 2024 SaaS Institute. All rights reserved.
             </p>
         </div>
-
-        <h3>📚 Can't Make It?</h3>
-        <p>No worries! Most live sessions are recorded and will be available within 24 hours after the session ends. You'll receive another email when the recording is ready.</p>
-
-        <h3>💡 Pro Tips for Live Sessions</h3>
-        <ul>
-            <li>Arrive 5-10 minutes early to settle in</li>
-            <li>Use the chat feature to ask questions and engage with others</li>
-            <li>Take notes during the session for better retention</li>
-            <li>Network with other participants during breaks</li>
-            <li>Don't be afraid to ask questions - others probably have the same ones!</li>
-        </ul>
     </div>
-
-    <div class="footer">
-        <p>&copy; 2024 SaaS Institute. All rights reserved.</p>
-        <p>
-            <a href="#" style="color: #6c757d; text-decoration: none;">Help Center</a> | 
-            <a href="#" style="color: #6c757d; text-decoration: none;">Technical Support</a> | 
-            <a href="#" style="color: #6c757d; text-decoration: none;">Unsubscribe</a>
-        </p>
-    </div>
-
-    <script>
-        // Countdown timer script
-        function updateCountdown() {
-            const sessionTime = new Date('{{ session_datetime }}').getTime();
-            const now = new Date().getTime();
-            const distance = sessionTime - now;
-            
-            if (distance < 0) {
-                document.getElementById('countdown').innerHTML = "Session has started!";
-                return;
-            }
-            
-            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
-            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
-            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
-            
-            let countdownText = '';
-            if (days > 0) countdownText += days + 'd ';
-            if (hours > 0) countdownText += hours + 'h ';
-            if (minutes > 0) countdownText += minutes + 'm ';
-            countdownText += seconds + 's';
-            
-            document.getElementById('countdown').innerHTML = countdownText;
-        }
-        
-        // Update countdown every second
-        setInterval(updateCountdown, 1000);
-        updateCountdown(); // Initial call
-    </script>
 </body>
 </html>
