@@ -1,6 +1,6 @@
 from flask import Blueprint, render_template, request, jsonify, redirect, url_for, flash, session
 from flask_login import login_required, current_user
-from services.translation_service import TranslationService, ContentTranslationService
+from services.translation_service import translation_service
 from models.language import Language, Translation, UserLanguagePreference, ContentTranslation
 from extensions import db
 from forms import LanguageForm, TranslationForm, ContentTranslationForm

@@ -1,6 +1,6 @@
 from flask import Blueprint, render_template, request, jsonify, redirect, url_for, flash, current_app
 from flask_login import login_required, current_user
-from services.webrtc_service import WebRTCService, LiveSessionService
+from services.webrtc_service import webrtc_manager
 from models.live_session import LiveSession, LiveSessionParticipant, LiveSessionChat
 from models.course import Course
 from models.enrollment import Enrollment

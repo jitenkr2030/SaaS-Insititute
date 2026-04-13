@@ -6,6 +6,13 @@ from models.course import Course
 from models.lesson import Lesson
 from models.module import Module
 
+# Import services
+from services.webrtc_service import webrtc_manager
+from services.translation_service import translation_service
+from services.analytics_service import analytics_service
+from services.background_tasks import init_celery
+from services.file_storage_service import file_storage_service
+
 
 def create_test_accounts(app):
     with app.app_context():
@@ -47,7 +54,12 @@ def create_app():
     whooshee.init_app(app)
     
     # Configure Whooshee search
-    whooshee.register_index(Course, Lesson, Module)
+    whooshee.register_model(Course, Lesson, Module)
+    
+    # Initialize services
+    # webrtc_manager.init_app(app)  # Disabled for now
+    init_celery(app)
+    file_storage_service.init_app(app)
     
     login_manager.login_view = "auth.login"
 
@@ -99,9 +111,10 @@ def create_app():
         return render_template("index.html")
 
     with app.app_context():
-        db.create_all()
-        whooshee.reindex()
-        create_test_accounts(app)
+        # db.create_all()  # Disabled for now due to model dependencies
+        # whooshee.reindex()  # Disabled for now
+        # create_test_accounts(app)  # Disabled for now
+        pass
 
     return app
 

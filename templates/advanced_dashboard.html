@@ -1,0 +1,473 @@
+{% extends "base.html" %}
+
+{% block title %}Advanced Dashboard - SaaS Institute{% endblock %}
+
+{% block extra_css %}
+<style>
+.advanced-dashboard {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.dashboard-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 30px;
+    border-radius: 15px;
+    margin-bottom: 30px;
+    text-align: center;
+}
+
+.dashboard-header h1 {
+    margin: 0 0 10px 0;
+    font-size: 2.5rem;
+    font-weight: 300;
+}
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 25px;
+    margin-bottom: 30px;
+}
+
+.feature-card {
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    padding: 25px;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+}
+
+.feature-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+}
+
+.feature-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #667eea, #764ba2);
+}
+
+.feature-icon {
+    font-size: 3rem;
+    margin-bottom: 15px;
+    display: block;
+}
+
+.feature-title {
+    font-size: 1.4rem;
+    font-weight: 600;
+    margin-bottom: 10px;
+    color: #333;
+}
+
+.feature-description {
+    color: #666;
+    line-height: 1.6;
+    margin-bottom: 20px;
+}
+
+.feature-stats {
+    display: flex;
+    justify-content: space-between;
+    padding-top: 15px;
+    border-top: 1px solid #e5e7eb;
+}
+
+.stat {
+    text-align: center;
+}
+
+.stat-value {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #667eea;
+}
+
+.stat-label {
+    font-size: 0.8rem;
+    color: #666;
+    text-transform: uppercase;
+}
+
+.feature-action {
+    display: inline-block;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 10px 20px;
+    border-radius: 25px;
+    text-decoration: none;
+    font-weight: 500;
+    margin-top: 15px;
+    transition: transform 0.2s ease;
+}
+
+.feature-action:hover {
+    transform: translateY(-2px);
+}
+
+.live-indicator {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    background: #dc2626;
+    color: white;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% { opacity: 1; }
+    50% { opacity: 0.7; }
+    100% { opacity: 1; }
+}
+
+.quick-actions {
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    padding: 25px;
+    margin-bottom: 30px;
+}
+
+.quick-actions h3 {
+    margin: 0 0 20px 0;
+    color: #333;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.action-btn {
+    background: #f3f4f6;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.action-btn:hover {
+    background: #e5e7eb;
+    transform: translateY(-1px);
+}
+
+.recent-activity {
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    padding: 25px;
+    margin-bottom: 30px;
+}
+
+.activity-item {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 15px 0;
+    border-bottom: 1px solid #f3f4f6;
+}
+
+.activity-item:last-child {
+    border-bottom: none;
+}
+
+.activity-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+}
+
+.activity-details {
+    flex: 1;
+}
+
+.activity-title {
+    font-weight: 500;
+    color: #333;
+    margin-bottom: 2px;
+}
+
+.activity-time {
+    font-size: 0.8rem;
+    color: #666;
+}
+
+.analytics-preview {
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    padding: 25px;
+    margin-bottom: 30px;
+}
+
+.chart-container {
+    height: 200px;
+    background: #f8f9fa;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #666;
+    margin: 20px 0;
+}
+
+@media (max-width: 768px) {
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .action-buttons {
+        flex-direction: column;
+    }
+    
+    .feature-stats {
+        flex-direction: column;
+        gap: 10px;
+    }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="advanced-dashboard">
+    <div class="dashboard-header">
+        <h1>Advanced Learning Hub</h1>
+        <p>Your comprehensive platform for analytics, live sessions, forums, and more</p>
+    </div>
+
+    <div class="quick-actions">
+        <h3>Quick Actions</h3>
+        <div class="action-buttons">
+            <button class="action-btn" onclick="window.location.href='/live-session'">
+                <span>🔴</span> Start Live Session
+            </button>
+            <button class="action-btn" onclick="window.location.href='/analytics/dashboard'">
+                <span>📊</span> View Analytics
+            </button>
+            <button class="action-btn" onclick="window.location.href='/forum'">
+                <span>💬</span> Join Discussion
+            </button>
+            <button class="action-btn" onclick="window.location.href='/gamification'">
+                <span>🏆</span> My Achievements
+            </button>
+            <button class="action-btn" onclick="window.location.href='/language'">
+                <span>🌍</span> Change Language
+            </button>
+        </div>
+    </div>
+
+    <div class="dashboard-grid">
+        <div class="feature-card" onclick="window.location.href='/analytics/dashboard'">
+            <span class="feature-icon">📊</span>
+            <h3 class="feature-title">Analytics Dashboard</h3>
+            <p class="feature-description">
+                Comprehensive insights into your learning progress, course performance, and engagement metrics.
+            </p>
+            <div class="feature-stats">
+                <div class="stat">
+                    <div class="stat-value">127</div>
+                    <div class="stat-label">Hours Learned</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value">8</div>
+                    <div class="stat-label">Courses Done</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value">85%</div>
+                    <div class="stat-label">Avg Score</div>
+                </div>
+            </div>
+            <a href="/analytics/dashboard" class="feature-action">View Analytics</a>
+        </div>
+
+        <div class="feature-card" onclick="window.location.href='/live-session'">
+            <span class="live-indicator">● 2 LIVE</span>
+            <span class="feature-icon">🔴</span>
+            <h3 class="feature-title">Live Sessions</h3>
+            <p class="feature-description">
+                Join interactive live sessions with real-time video, chat, and screen sharing capabilities.
+            </p>
+            <div class="feature-stats">
+                <div class="stat">
+                    <div class="stat-value">2</div>
+                    <div class="stat-label">Live Now</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value">5</div>
+                    <div class="stat-label">Upcoming</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value">12</div>
+                    <div class="stat-label">Recordings</div>
+                </div>
+            </div>
+            <a href="/live-session" class="feature-action">Join Sessions</a>
+        </div>
+
+        <div class="feature-card" onclick="window.location.href='/forum'">
+            <span class="feature-icon">💬</span>
+            <h3 class="feature-title">Discussion Forums</h3>
+            <p class="feature-description">
+                Engage with the community, ask questions, and share knowledge in our vibrant forums.
+            </p>
+            <div class="feature-stats">
+                <div class="stat">
+                    <div class="stat-value">234</div>
+                    <div class="stat-label">Discussions</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value">1,847</div>
+                    <div class="stat-label">Posts</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value">89</div>
+                    <div class="stat-label">Active Users</div>
+                </div>
+            </div>
+            <a href="/forum" class="feature-action">Visit Forums</a>
+        </div>
+
+        <div class="feature-card" onclick="window.location.href='/gamification'">
+            <span class="feature-icon">🏆</span>
+            <h3 class="feature-title">Gamification</h3>
+            <p class="feature-description">
+                Earn points, unlock achievements, and climb the leaderboard as you learn.
+            </p>
+            <div class="feature-stats">
+                <div class="stat">
+                    <div class="stat-value">2,450</div>
+                    <div class="stat-label">Points</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value">15</div>
+                    <div class="stat-label">Achievements</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value">7</div>
+                    <div class="stat-label">Level</div>
+                </div>
+            </div>
+            <a href="/gamification" class="feature-action">View Progress</a>
+        </div>
+
+        <div class="feature-card" onclick="window.location.href='/language'">
+            <span class="feature-icon">🌍</span>
+            <h3 class="feature-title">Multi-Language</h3>
+            <p class="feature-description">
+                Learn in your preferred language and help translate the platform for others.
+            </p>
+            <div class="feature-stats">
+                <div class="stat">
+                    <div class="stat-value">12</div>
+                    <div class="stat-label">Languages</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value">78%</div>
+                    <div class="stat-label">Translated</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value">34</div>
+                    <div class="stat-label">Contributors</div>
+                </div>
+            </div>
+            <a href="/language" class="feature-action">Language Settings</a>
+        </div>
+
+        <div class="feature-card" onclick="window.location.href='/profile'">
+            <span class="feature-icon">☁️</span>
+            <h3 class="feature-title">File Storage</h3>
+            <p class="feature-description">
+                Secure storage for recordings, attachments, and learning materials with cloud backup.
+            </p>
+            <div class="feature-stats">
+                <div class="stat">
+                    <div class="stat-value">45</div>
+                    <div class="stat-label">Files</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value">2.3GB</div>
+                    <div class="stat-label">Storage Used</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value">12</div>
+                    <div class="stat-label">Recordings</div>
+                </div>
+            </div>
+            <a href="/profile" class="feature-action">Manage Files</a>
+        </div>
+    </div>
+
+    <div class="analytics-preview">
+        <h3>Learning Activity This Week</h3>
+        <div class="chart-container">
+            📈 Interactive chart showing your daily learning progress
+            <br><small>Monday: 2.5 hours | Tuesday: 1.8 hours | Wednesday: 3.2 hours</small>
+        </div>
+    </div>
+
+    <div class="recent-activity">
+        <h3>Recent Activity</h3>
+        <div class="activity-item">
+            <div class="activity-icon" style="background: #dcfce7; color: #16a34a;">
+                🏆
+            </div>
+            <div class="activity-details">
+                <div class="activity-title">Achievement Unlocked: Fast Learner</div>
+                <div class="activity-time">2 hours ago</div>
+            </div>
+        </div>
+        <div class="activity-item">
+            <div class="activity-icon" style="background: #fef3c7; color: #d97706;">
+                📚
+            </div>
+            <div class="activity-details">
+                <div class="activity-title">Completed lesson: Advanced Python Concepts</div>
+                <div class="activity-time">5 hours ago</div>
+            </div>
+        </div>
+        <div class="activity-item">
+            <div class="activity-icon" style="background: #dbeafe; color: #2563eb;">
+                💬
+            </div>
+            <div class="activity-details">
+                <div class="activity-title">Posted in forum: Help with database design</div>
+                <div class="activity-time">1 day ago</div>
+            </div>
+        </div>
+        <div class="activity-item">
+            <div class="activity-icon" style="background: #fce7f3; color: #db2777;">
+                🔴
+            </div>
+            <div class="activity-details">
+                <div class="activity-title">Joined live session: Web Development Best Practices</div>
+                <div class="activity-time">2 days ago</div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

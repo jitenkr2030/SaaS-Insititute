@@ -1,7 +1,7 @@
 from datetime import datetime, timedelta
 from extensions import db
 from models.user import User
-from models.course import Course, Enrollment, LessonProgress
+from models.course import Course
 from models.payment import Payment
 
 class LearningAnalytics(db.Model):

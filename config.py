@@ -33,3 +33,38 @@ class Config:
     
     # Session Configuration
     PERMANENT_SESSION_LIFETIME = 3600  # 1 hour
+    
+    # File Upload Configuration
+    UPLOAD_FOLDER = os.path.join(BASE_DIR, 'uploads')
+    MAX_CONTENT_LENGTH = 100 * 1024 * 1024  # 100MB max file size
+    
+    # Redis Configuration for Celery and Caching
+    REDIS_URL = os.environ.get('REDIS_URL') or 'redis://localhost:6379/0'
+    
+    # Celery Configuration
+    CELERY_BROKER_URL = REDIS_URL
+    CELERY_RESULT_BACKEND = REDIS_URL
+    
+    # Translation Service Configuration
+    TRANSLATION_PROVIDER = os.environ.get('TRANSLATION_PROVIDER') or 'google'
+    GOOGLE_TRANSLATE_API_KEY = os.environ.get('GOOGLE_TRANSLATE_API_KEY')
+    MICROSOFT_TRANSLATOR_KEY = os.environ.get('MICROSOFT_TRANSLATOR_KEY')
+    
+    # WebRTC Configuration
+    WEBRTC_PORT = os.environ.get('WEBRTC_PORT') or 8765
+    
+    # Analytics Configuration
+    ANALYTICS_RETENTION_DAYS = int(os.environ.get('ANALYTICS_RETENTION_DAYS') or 90)
+    
+    # Cloud Storage Configuration (optional)
+    AWS_ACCESS_KEY_ID = os.environ.get('AWS_ACCESS_KEY_ID')
+    AWS_SECRET_ACCESS_KEY = os.environ.get('AWS_SECRET_ACCESS_KEY')
+    AWS_S3_BUCKET = os.environ.get('AWS_S3_BUCKET')
+    AWS_REGION = os.environ.get('AWS_REGION') or 'us-east-1'
+    
+    GOOGLE_CLOUD_KEY_FILE = os.environ.get('GOOGLE_CLOUD_KEY_FILE')
+    GOOGLE_CLOUD_PROJECT_ID = os.environ.get('GOOGLE_CLOUD_PROJECT_ID')
+    GOOGLE_CLOUD_BUCKET = os.environ.get('GOOGLE_CLOUD_BUCKET')
+    
+    AZURE_STORAGE_CONNECTION_STRING = os.environ.get('AZURE_STORAGE_CONNECTION_STRING')
+    AZURE_CONTAINER = os.environ.get('AZURE_CONTAINER') or 'uploads'
