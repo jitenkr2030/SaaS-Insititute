@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container">
+
+    <!-- HEADER -->
+    <div class="card" style="text-align:center;">
+        <h2>🎓 Student Dashboard</h2>
+        <p style="color:#94a3b8;">Learn. Build. Grow your SaaS skills.</p>
+    </div>
+
+    <!-- USER INFO -->
+    <div class="card">
+        <h3>👋 Welcome, {{ user.name }}</h3>
+        <p><b>Email:</b> {{ user.email }}</p>
+        <p><b>Plan:</b> {{ user.plan }}</p>
+    </div>
+
+    <!-- PROGRESS OVERVIEW -->
+    <div class="card">
+        <h3>📊 Learning Progress</h3>
+
+        {% if progress %}
+            {% for p in progress %}
+                <div style="margin-bottom:15px;">
+
+                    <p><b>Course ID:</b> {{ p.course_id }}</p>
+
+                    <!-- PROGRESS BAR -->
+                    <div style="background:#0f172a; border-radius:10px; overflow:hidden;">
+                        <div style="width:{{ p.progress }}%; background:#3b82f6; padding:6px; color:white;">
+                            {{ p.progress }}%
+                        </div>
+                    </div>
+
+                </div>
+            {% endfor %}
+        {% else %}
+            <p style="color:#94a3b8;">No progress yet. Start your first course 🚀</p>
+        {% endif %}
+    </div>
+
+    <!-- COURSES -->
+    <div class="card">
+        <h3>📚 Available Courses</h3>
+
+        {% for c in courses %}
+        <div style="
+            background:#0f172a;
+            padding:15px;
+            margin:10px 0;
+            border-radius:10px;
+        ">
+
+            <h4 style="margin:0;">{{ c.title }}</h4>
+            <p style="color:#94a3b8;">{{ c.description }}</p>
+
+            <a href="/course/{{ c.id }}" class="btn">
+                ▶ Continue Learning
+            </a>
+
+        </div>
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endblock %}

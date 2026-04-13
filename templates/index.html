@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<!-- HERO -->
+<div class="hero">
+    <h1>Build Your SaaS Business 🚀</h1>
+    <p>Learn. Build. Launch. Scale your SaaS startup from zero.</p>
+    <a href="/register" class="btn">Get Started</a>
+</div>
+
+<!-- MODULE SECTION -->
+<div class="section">
+    <h2>SaaS Institute – 6 Core Modules</h2>
+
+    <div class="module-container">
+
+        {% for i, title, goal, items, output in [
+        (1, "SaaS Foundations", "Find a winning idea", ["Idea validation","Market research","Niche selection"], "Validated SaaS idea"),
+        (2, "Build SaaS (MVP)", "Build product", ["Flask/FastAPI","Auth system","Database"], "Live MVP"),
+        (3, "Launch SaaS", "Get users", ["Landing page","Marketing","Beta launch"], "10–100 users"),
+        (4, "Run SaaS", "Operate business", ["Pricing","Support","Analytics"], "Stable SaaS"),
+        (5, "Legal & Registration", "Make official", ["GST","Startup India","Legal"], "Registered business"),
+        (6, "Growth & Funding", "Scale SaaS", ["SEO","Ads","Investors"], "Scalable SaaS")
+        ] %}
+
+        <div class="module">
+            <div class="module-header">🔹 Module {{ i }}: {{ title }}</div>
+            <div class="module-content">
+                <p><b>Goal:</b> {{ goal }}</p>
+                <ul>
+                    {% for item in items %}
+                    <li>{{ item }}</li>
+                    {% endfor %}
+                </ul>
+                <p><b>Output:</b> {{ output }}</p>
+            </div>
+        </div>
+
+        {% endfor %}
+
+    </div>
+</div>
+
+<!-- PRICING -->
+<div class="section" id="pricing">
+    <h2>Pricing Plans 💰</h2>
+
+    <div class="pricing">
+
+        <!-- BASIC -->
+        <div class="price-card">
+            <h3>Basic</h3>
+            <div class="price">₹999</div>
+            <ul>
+                <li>All Modules Access</li>
+                <li>Community Support</li>
+                <li>Basic Templates</li>
+            </ul>
+            <a href="/buy/basic" class="btn">Start</a>
+        </div>
+
+        <!-- PRO -->
+        <div class="price-card highlight">
+            <h3>Pro</h3>
+            <div class="price">₹4999</div>
+            <ul>
+                <li>Everything in Basic</li>
+                <li>Source Code Access</li>
+                <li>Live Sessions</li>
+            </ul>
+            <a href="/buy/pro" class="btn">Best Value</a>
+        </div>
+
+        <!-- PREMIUM -->
+        <div class="price-card">
+            <h3>Premium</h3>
+            <div class="price">₹19999</div>
+            <ul>
+                <li>1:1 Mentorship</li>
+                <li>Startup Guidance</li>
+                <li>Funding Support</li>
+            </ul>
+            <a href="/buy/premium" class="btn">Join Now</a>
+        </div>
+
+    </div>
+</div>
+
+<!-- CTA -->
+<div class="section">
+    <h2>Start Your SaaS Journey 🚀</h2>
+    <p style="color:#94a3b8;">Don’t just learn — build your startup</p>
+    <a href="/register" class="btn">Create Account</a>
+</div>
+
+<!-- SCRIPT -->
+<script>
+document.querySelectorAll(".module-header").forEach(item => {
+    item.addEventListener("click", () => {
+        item.parentElement.classList.toggle("active");
+    });
+});
+</script>
+
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+
+    <div class="card">
+        <h2>Add Course 📚</h2>
+
+        <form method="POST">
+            <input name="title" placeholder="Course Title" required>
+            <input name="description" placeholder="Description" required>
+
+            <button>Add Course</button>
+        </form>
+
+        <p style="text-align:center; margin-top:10px;">
+            <a href="/admin/courses">← Back</a>
+        </p>
+    </div>
+
+</div>
+{% endblock %}

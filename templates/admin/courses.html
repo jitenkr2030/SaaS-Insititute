@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+
+    <h2>📚 Courses</h2>
+
+    <a href="/admin/courses/add" class="btn">+ Add Course</a>
+
+    <div style="overflow-x:auto; margin-top:15px;">
+        <table style="width:100%; background:#1e293b; border-radius:10px;">
+            <tr style="background:#020617;">
+                <th style="padding:10px;">ID</th>
+                <th>Title</th>
+                <th>Description</th>
+                <th>Action</th>
+            </tr>
+
+            {% for c in courses %}
+            <tr>
+                <td style="padding:10px;">{{ c.id }}</td>
+                <td>{{ c.title }}</td>
+                <td>{{ c.description }}</td>
+                <td>
+                    <a href="/admin/courses/delete/{{ c.id }}" class="btn">Delete</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+
+</div>
+{% endblock %}

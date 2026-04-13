@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+
+<h2>{{ course.title }}</h2>
+<p>{{ course.description }}</p>
+
+{% if current_user.plan == "free" %}
+    <p style="color:red;">🔒 Upgrade to access full course</p>
+    <a href="/#pricing" class="btn">Upgrade</a>
+{% else %}
+    <h3>Modules</h3>
+    {% for m in modules %}
+        <p>{{ m.title }}</p>
+    {% endfor %}
+{% endif %}
+
+</div>
+{% endblock %}

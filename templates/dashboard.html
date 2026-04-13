@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="dashboard">
+
+    <h2>Your Dashboard 🚀</h2>
+    <p style="color:#94a3b8;">Continue building your SaaS journey</p>
+
+    <div class="card-grid">
+        {% for c in courses %}
+        <div class="course-card">
+            <h3>{{ c.title }}</h3>
+            <p>{{ c.description }}</p>
+
+            <a href="/course/{{ c.id }}">View Course</a>
+        </div>
+        {% endfor %}
+    </div>
+
+</div>
+{% endblock %}

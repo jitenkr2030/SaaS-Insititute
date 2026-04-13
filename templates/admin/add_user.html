@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+
+    <div class="card">
+        <h2>Add User 👤</h2>
+
+        <form method="POST">
+            <input name="name" placeholder="Full Name" required>
+            <input name="email" placeholder="Email" required>
+            <input name="password" type="password" placeholder="Password" required>
+
+            <button>Add User</button>
+        </form>
+
+        <p style="text-align:center; margin-top:10px;">
+            <a href="/admin/users">← Back</a>
+        </p>
+    </div>
+
+</div>
+{% endblock %}

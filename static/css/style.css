@@ -1,0 +1,279 @@
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #0f172a;
+    color: white;
+}
+
+.container {
+    max-width: 400px;
+    margin: auto;
+    padding: 20px;
+}
+
+.card {
+    background: #1e293b;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+}
+
+h1, h2 {
+    text-align: center;
+}
+
+input {
+    width: 100%;
+    padding: 12px;
+    margin: 10px 0;
+    border: none;
+    border-radius: 8px;
+}
+
+button {
+    width: 100%;
+    padding: 12px;
+    background: #3b82f6;
+    border: none;
+    border-radius: 8px;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #2563eb;
+}
+
+a {
+    color: #3b82f6;
+    text-decoration: none;
+}
+
+.nav {
+    display: flex;
+    justify-content: space-between;
+    padding: 15px;
+    background: #020617;
+}
+
+.hero {
+    text-align: center;
+    padding: 50px 20px;
+}
+
+.hero h1 {
+    font-size: 28px;
+}
+
+.hero p {
+    color: #94a3b8;
+}
+
+.btn {
+    display: inline-block;
+    padding: 10px 20px;
+    background: #3b82f6;
+    border-radius: 8px;
+    margin-top: 10px;
+}
+
+.dashboard {
+    display: flex;
+    flex-direction: column;
+    padding: 20px;
+}
+
+.dashboard h2 {
+    margin-bottom: 15px;
+}
+
+.card-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 15px;
+}
+
+.course-card {
+    background: #1e293b;
+    padding: 20px;
+    border-radius: 12px;
+    transition: 0.3s;
+}
+
+.course-card:hover {
+    transform: translateY(-5px);
+}
+
+.course-card h3 {
+    margin: 0;
+}
+
+.course-card p {
+    color: #94a3b8;
+}
+
+.course-card a {
+    display: inline-block;
+    margin-top: 10px;
+    background: #3b82f6;
+    padding: 8px 15px;
+    border-radius: 8px;
+    color: white;
+}
+
+/* Desktop */
+@media(min-width: 768px) {
+    .card-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+.section {
+    padding: 40px 20px;
+    text-align: center;
+}
+
+.pricing {
+    display: grid;
+    gap: 20px;
+}
+
+.price-card {
+    background: #1e293b;
+    padding: 25px;
+    border-radius: 12px;
+}
+
+.price-card h3 {
+    margin: 0;
+}
+
+.price {
+    font-size: 24px;
+    margin: 10px 0;
+    color: #3b82f6;
+}
+
+.price-card ul {
+    list-style: none;
+    padding: 0;
+}
+
+.price-card li {
+    margin: 8px 0;
+    color: #94a3b8;
+}
+
+.highlight {
+    border: 2px solid #3b82f6;
+}
+
+@media(min-width:768px){
+    .pricing {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+.module-container {
+    max-width: 900px;
+    margin: auto;
+}
+
+.module {
+    background: #1e293b;
+    margin: 15px 0;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.module-header {
+    padding: 15px;
+    cursor: pointer;
+    font-weight: bold;
+    background: #020617;
+}
+
+.module-content {
+    display: none;
+    padding: 15px;
+    color: #cbd5f5;
+}
+
+.module.active .module-content {
+    display: block;
+}
+
+.module-content ul {
+    padding-left: 20px;
+}
+
+.module-content li {
+    margin: 6px 0;
+}
+
+
+table {
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 10px;
+    text-align: left;
+}
+
+tr:nth-child(even) {
+    background: #172033;
+}
+
+input {
+    width: 100%;
+    padding: 12px;
+    margin: 10px 0;
+    border: none;
+    border-radius: 8px;
+}
+
+button {
+    width: 100%;
+    padding: 12px;
+    background: #3b82f6;
+    border: none;
+    border-radius: 8px;
+    color: white;
+    font-weight: bold;
+}
+
+.container {
+    width: 100%;
+    max-width: 1100px;
+    margin: auto;
+    padding: 15px;
+}
+
+.card {
+    background: #1e293b;
+    padding: 15px;
+    margin: 10px 0;
+    border-radius: 10px;
+    color: white;
+}
+
+.btn {
+    display: inline-block;
+    padding: 10px 15px;
+    background: #3b82f6;
+    color: white;
+    border-radius: 8px;
+    text-decoration: none;
+}
+
+@media (max-width: 768px) {
+    .card {
+        font-size: 14px;
+    }
+
+    h2 {
+        font-size: 18px;
+    }
+}
