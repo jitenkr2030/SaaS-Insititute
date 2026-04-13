@@ -4,6 +4,130 @@
     <title>SaaS Institute</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="stylesheet" href="/static/css/style.css">
+    <style>
+        .flash-messages {
+            position: fixed;
+            top: 70px;
+            right: 20px;
+            z-index: 1000;
+            max-width: 350px;
+        }
+        
+        .flash-message {
+            padding: 12px 16px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 500;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        .flash-message.success {
+            background: linear-gradient(135deg, #10b981, #059669);
+        }
+        
+        .flash-message.error {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+        }
+        
+        .flash-message.info {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+        }
+        
+        .flash-message.warning {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        .form-error {
+            color: #ef4444;
+            font-size: 14px;
+            margin-top: 5px;
+            display: block;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #e2e8f0;
+        }
+        
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #374151;
+            border-radius: 8px;
+            background: #1f2937;
+            color: white;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        
+        .form-group input.error,
+        .form-group textarea.error,
+        .form-group select.error {
+            border-color: #ef4444;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 16px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(59, 130, 246, 0.3);
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, #6b7280, #4b5563);
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+        }
+    </style>
 </head>
 <body>
 
@@ -11,12 +135,61 @@
     <div><b>SaaS Institute</b></div>
     <div>
         <a href="/">Home</a> |
-        <a href="/login">Login</a> |
-        <a href="/register">Register</a>
+        {% if current_user.is_authenticated %}
+            <a href="/profile">Profile</a> |
+            <a href="/payment/history">Payments</a> |
+            {% if current_user.role == 'admin' %}
+                <a href="/admin">Admin</a> |
+            {% elif current_user.role == 'student' %}
+                <a href="/student">Dashboard</a> |
+            {% endif %}
+            <a href="/logout">Logout</a>
+        {% else %}
+            <a href="/login">Login</a> |
+            <a href="/register">Register</a>
+        {% endif %}
     </div>
 </div>
 
+<!-- Flash Messages -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        <div class="flash-messages">
+            {% for category, message in messages %}
+                <div class="flash-message {{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+{% endwith %}
+
 {% block content %}{% endblock %}
+
+<script>
+// Auto-hide flash messages after 5 seconds
+document.addEventListener('DOMContentLoaded', function() {
+    const flashMessages = document.querySelectorAll('.flash-message');
+    flashMessages.forEach(function(message) {
+        setTimeout(function() {
+            message.style.animation = 'slideIn 0.3s ease-out reverse';
+            setTimeout(function() {
+                message.remove();
+            }, 300);
+        }, 5000);
+    });
+    
+    // Click to dismiss
+    flashMessages.forEach(function(message) {
+        message.addEventListener('click', function() {
+            message.style.animation = 'slideIn 0.3s ease-out reverse';
+            setTimeout(function() {
+                message.remove();
+            }, 300);
+        });
+    });
+});
+</script>
 
 </body>
 </html>

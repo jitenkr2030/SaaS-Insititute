@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+    <div class="card">
+        <h2>My Profile</h2>
+        
+        <div style="display: flex; gap: 30px; align-items: flex-start; flex-wrap: wrap;">
+            <!-- Avatar Section -->
+            <div style="text-align: center;">
+                {% if user.avatar_url %}
+                    <img src="{{ user.avatar_url }}" alt="Profile Avatar" 
+                         style="width: 150px; height: 150px; border-radius: 50%; object-fit: cover; border: 4px solid #3b82f6;">
+                {% else %}
+                    <div style="width: 150px; height: 150px; border-radius: 50%; background: linear-gradient(135deg, #3b82f6, #2563eb); display: flex; align-items: center; justify-content: center; font-size: 48px; color: white; font-weight: bold;">
+                        {{ user.name[0].upper() }}
+                    </div>
+                {% endif %}
+                
+                <div style="margin-top: 15px;">
+                    <a href="{{ url_for('profile.edit_profile') }}" class="btn">Edit Profile</a>
+                </div>
+            </div>
+            
+            <!-- Profile Information -->
+            <div style="flex: 1; min-width: 300px;">
+                <div style="margin-bottom: 20px;">
+                    <h3 style="color: #3b82f6; margin-bottom: 10px;">Personal Information</h3>
+                    
+                    <p><strong>Name:</strong> {{ user.name }}</p>
+                    <p><strong>Email:</strong> {{ user.email }}</p>
+                    {% if user.phone %}<p><strong>Phone:</strong> {{ user.phone }}</p>{% endif %}
+                    {% if user.location %}<p><strong>Location:</strong> {{ user.location }}</p>{% endif %}
+                    {% if user.website %}<p><strong>Website:</strong> <a href="{{ user.website }}" target="_blank" style="color: #3b82f6;">{{ user.website }}</a></p>{% endif %}
+                </div>
+                
+                {% if user.bio %}
+                <div style="margin-bottom: 20px;">
+                    <h3 style="color: #3b82f6; margin-bottom: 10px;">Bio</h3>
+                    <p style="color: #94a3b8; line-height: 1.6;">{{ user.bio }}</p>
+                </div>
+                {% endif %}
+                
+                <div style="margin-bottom: 20px;">
+                    <h3 style="color: #3b82f6; margin-bottom: 10px;">Account Details</h3>
+                    <p><strong>Role:</strong> {{ user.role.title() }}</p>
+                    <p><strong>Plan:</strong> {{ user.plan.title() }}</p>
+                    <p><strong>Email Verified:</strong> 
+                        {% if user.email_verified %}
+                            <span style="color: #10b981;">✓ Verified</span>
+                        {% else %}
+                            <span style="color: #ef4444;">✗ Not Verified</span>
+                            <a href="/resend-verification" style="margin-left: 10px; color: #3b82f6;">Verify Now</a>
+                        {% endif %}
+                    </p>
+                    <p><strong>Member Since:</strong> {{ user.created_at.strftime('%B %d, %Y') }}</p>
+                    {% if user.last_login %}
+                    <p><strong>Last Login:</strong> {{ user.last_login.strftime('%B %d, %Y at %I:%M %p') }}</p>
+                    {% endif %}
+                </div>
+                
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <a href="{{ url_for('profile.change_password') }}" class="btn btn-secondary">Change Password</a>
+                    <a href="{{ url_for('payment.history') }}" class="btn btn-secondary">Payment History</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

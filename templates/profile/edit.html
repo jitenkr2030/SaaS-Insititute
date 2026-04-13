@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+    <div class="card">
+        <h2>Edit Profile</h2>
+        <p style="color: #94a3b8; text-align: center; margin-bottom: 30px;">
+            Update your personal information and profile details.
+        </p>
+
+        <form method="POST" enctype="multipart/form-data">
+            {{ form.hidden_tag() }}
+            
+            <div class="form-group">
+                {{ form.name.label(class="form-label") }}
+                {{ form.name(class="form-control" + (" error" if form.name.errors else "")) }}
+                {% if form.name.errors %}
+                    {% for error in form.name.errors %}
+                        <span class="form-error">{{ error }}</span>
+                    {% endfor %}
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                {{ form.email.label(class="form-label") }}
+                {{ form.email(class="form-control" + (" error" if form.email.errors else "")) }}
+                {% if form.email.errors %}
+                    {% for error in form.email.errors %}
+                        <span class="form-error">{{ error }}</span>
+                    {% endfor %}
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                {{ form.phone.label(class="form-label") }}
+                {{ form.phone(class="form-control" + (" error" if form.phone.errors else "")) }}
+                {% if form.phone.errors %}
+                    {% for error in form.phone.errors %}
+                        <span class="form-error">{{ error }}</span>
+                    {% endfor %}
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                {{ form.location.label(class="form-label") }}
+                {{ form.location(class="form-control" + (" error" if form.location.errors else "")) }}
+                {% if form.location.errors %}
+                    {% for error in form.location.errors %}
+                        <span class="form-error">{{ error }}</span>
+                    {% endfor %}
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                {{ form.website.label(class="form-label") }}
+                {{ form.website(class="form-control" + (" error" if form.website.errors else "")) }}
+                {% if form.website.errors %}
+                    {% for error in form.website.errors %}
+                        <span class="form-error">{{ error }}</span>
+                    {% endfor %}
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                {{ form.bio.label(class="form-label") }}
+                {{ form.bio(class="form-control" + (" error" if form.bio.errors else ""), rows="4") }}
+                {% if form.bio.errors %}
+                    {% for error in form.bio.errors %}
+                        <span class="form-error">{{ error }}</span>
+                    {% endfor %}
+                {% endif %}
+            </div>
+
+            <!-- Avatar Upload -->
+            <div class="form-group">
+                <label for="avatar" class="form-label">Profile Avatar</label>
+                <input type="file" id="avatar" name="avatar" accept="image/*" class="form-control">
+                <small style="color: #6b7280; font-size: 14px;">
+                    Allowed formats: PNG, JPG, JPEG, GIF. Max size: 5MB.
+                </small>
+                
+                {% if current_user.avatar_url %}
+                <div style="margin-top: 10px;">
+                    <img src="{{ current_user.avatar_url }}" alt="Current Avatar" 
+                         style="width: 80px; height: 80px; border-radius: 50%; object-fit: cover; vertical-align: middle;">
+                    <form method="POST" action="{{ url_for('profile.delete_avatar') }}" style="display: inline; margin-left: 10px;">
+                        {{ form.hidden_tag() }}
+                        <button type="submit" class="btn btn-danger" style="padding: 8px 16px; font-size: 14px;">Remove Avatar</button>
+                    </form>
+                </div>
+                {% endif %}
+            </div>
+
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                <button type="submit" class="btn">Save Changes</button>
+                <a href="{{ url_for('profile.view_profile') }}" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

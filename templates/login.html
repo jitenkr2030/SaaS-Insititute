@@ -3,17 +3,45 @@
 {% block content %}
 <div class="container">
     <div class="card">
-        <h2>Login</h2>
+        <h2>Login to Your Account</h2>
+        <p style="color: #94a3b8; text-align: center; margin-bottom: 30px;">
+            Welcome back! Please login to continue.
+        </p>
 
         <form method="POST">
-            <input name="email" placeholder="Email" required>
-            <input name="password" type="password" placeholder="Password" required>
-            <button>Login</button>
+            {{ form.hidden_tag() }}
+            
+            <div class="form-group">
+                {{ form.email.label(class="form-label") }}
+                {{ form.email(class="form-control" + (" error" if form.email.errors else "")) }}
+                {% if form.email.errors %}
+                    {% for error in form.email.errors %}
+                        <span class="form-error">{{ error }}</span>
+                    {% endfor %}
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                {{ form.password.label(class="form-label") }}
+                {{ form.password(class="form-control" + (" error" if form.password.errors else "")) }}
+                {% if form.password.errors %}
+                    {% for error in form.password.errors %}
+                        <span class="form-error">{{ error }}</span>
+                    {% endfor %}
+                {% endif %}
+            </div>
+
+            <button type="submit" class="btn" style="width: 100%;">Login</button>
         </form>
 
-        <p style="text-align:center;">
-            Don't have an account? <a href="/register">Register</a>
-        </p>
+        <div style="text-align: center; margin-top: 25px;">
+            <p style="color: #94a3b8;">
+                Don't have an account? <a href="/register">Register</a>
+            </p>
+            <p style="color: #94a3b8; margin-top: 10px;">
+                <a href="/forgot-password">Forgot Password?</a>
+            </p>
+        </div>
     </div>
 </div>
 {% endblock %}

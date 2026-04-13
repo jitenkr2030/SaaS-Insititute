@@ -3,3 +3,9 @@ flask-login
 flask-sqlalchemy
 flask-admin
 werkzeug
+flask-wtf
+flask-mail
+stripe
+python-dotenv
+itsdangerous
+email-validator

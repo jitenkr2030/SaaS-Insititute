@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+    <div class="card">
+        <h2>Choose Your Plan</h2>
+        <p style="color: #94a3b8; text-align: center; margin-bottom: 30px;">
+            Select the perfect plan for your SaaS journey
+        </p>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; margin-bottom: 40px;">
+            <!-- Basic Plan -->
+            <div style="background: #1e293b; border-radius: 12px; padding: 30px; text-align: center; border: 2px solid #374151;">
+                <h3 style="color: #3b82f6; margin-top: 0;">{{ plan.name }}</h3>
+                <div style="font-size: 36px; font-weight: bold; color: white; margin: 20px 0;">
+                    ₹{{ (plan.price / 100) }}
+                </div>
+                <ul style="list-style: none; padding: 0; text-align: left; margin: 30px 0;">
+                    {% for feature in plan.features %}
+                    <li style="margin-bottom: 12px; color: #94a3b8;">
+                        ✓ {{ feature }}
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+
+        <!-- Payment Form -->
+        <div style="background: #0f172a; border-radius: 12px; padding: 30px; margin-top: 30px;">
+            <h3 style="color: white; text-align: center; margin-bottom: 30px;">Complete Your Purchase</h3>
+            
+            <form id="payment-form">
+                <div class="form-group">
+                    <label for="card-element" class="form-label">Card Information</label>
+                    <div id="card-element" style="background: white; padding: 12px; border-radius: 8px; height: 44px;">
+                        <!-- Stripe Elements will create input here -->
+                    </div>
+                    <div id="card-errors" role="alert" style="color: #ef4444; margin-top: 8px; font-size: 14px;"></div>
+                </div>
+
+                <button id="submit-button" class="btn" style="width: 100%; font-size: 18px; padding: 15px;">
+                    <span id="button-text">Pay ₹{{ (plan.price / 100) }}</span>
+                    <div id="spinner" style="display: none; border: 3px solid #f3f3f3; border-top: 3px solid #3b82f6; border-radius: 50%; width: 20px; height: 20px; animation: spin 1s linear infinite; display: inline-block; margin-left: 10px;"></div>
+                </button>
+            </form>
+        </div>
+
+        <div style="text-align: center; margin-top: 30px;">
+            <a href="{{ url_for('student.dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+        </div>
+    </div>
+</div>
+
+<script src="https://js.stripe.com/v3/"></script>
+<script>
+    const stripe = Stripe('{{ config.STRIPE_PUBLIC_KEY }}');
+    const elements = stripe.elements();
+    
+    // Create card element
+    const card = elements.create('card', {
+        style: {
+            base: {
+                fontSize: '16px',
+                color: '#424770',
+                '::placeholder': {
+                    color: '#aab7c4',
+                },
+            },
+        },
+    });
+    
+    card.mount('#card-element');
+    
+    // Handle real-time validation errors
+    card.addEventListener('change', function(event) {
+        const displayError = document.getElementById('card-errors');
+        if (event.error) {
+            displayError.textContent = event.error.message;
+        } else {
+            displayError.textContent = '';
+        }
+    });
+    
+    // Handle form submission
+    const form = document.getElementById('payment-form');
+    form.addEventListener('submit', async function(event) {
+        event.preventDefault();
+        
+        const submitButton = document.getElementById('submit-button');
+        const buttonText = document.getElementById('button-text');
+        const spinner = document.getElementById('spinner');
+        
+        // Disable button and show loading
+        submitButton.disabled = true;
+        buttonText.style.display = 'none';
+        spinner.style.display = 'inline-block';
+        
+        // Create payment method
+        const {error, paymentMethod} = await stripe.createPaymentMethod({
+            type: 'card',
+            card: card,
+        });
+        
+        if (error) {
+            // Show error to customer
+            const errorElement = document.getElementById('card-errors');
+            errorElement.textContent = error.message;
+            
+            // Re-enable button
+            submitButton.disabled = false;
+            buttonText.style.display = 'inline';
+            spinner.style.display = 'none';
+        } else {
+            // Create checkout session
+            const response = await fetch(`/payment/create-checkout-session/{{ plan_name }}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': document.querySelector('meta[name=csrf-token]').getAttribute('content')
+                },
+            });
+            
+            const session = await response.json();
+            
+            if (session.error) {
+                const errorElement = document.getElementById('card-errors');
+                errorElement.textContent = session.error;
+                
+                // Re-enable button
+                submitButton.disabled = false;
+                buttonText.style.display = 'inline';
+                spinner.style.display = 'none';
+            } else {
+                // Redirect to Stripe Checkout
+                stripe.redirectToCheckout({ sessionId: session.id });
+            }
+        }
+    });
+    
+    // Add CSS animation
+    const style = document.createElement('style');
+    style.textContent = `
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    `;
+    document.head.appendChild(style);
+</script>
+
+<!-- Add CSRF token for JavaScript -->
+<meta name="csrf-token" content="{{ csrf_token() }}">
+{% endblock %}
