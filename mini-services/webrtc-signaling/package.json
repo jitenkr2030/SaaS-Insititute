@@ -1,0 +1,16 @@
+{
+  "name": "webrtc-signaling",
+  "version": "1.0.0",
+  "description": "WebRTC signaling server for live sessions",
+  "main": "index.py",
+  "scripts": {
+    "start": "python index.py",
+    "dev": "python --watch index.py"
+  },
+  "dependencies": {
+    "websockets": "^11.0.3"
+  },
+  "keywords": ["webrtc", "signaling", "websocket", "live-session"],
+  "author": "SaaS Institute",
+  "license": "MIT"
+}

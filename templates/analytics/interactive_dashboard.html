@@ -1,0 +1,1112 @@
+{% extends "base.html" %}
+
+{% block title %}Analytics Dashboard - Interactive Charts{% endblock %}
+
+{% block extra_css %}
+<style>
+.dashboard-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 12px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+}
+
+.dashboard-title {
+    font-size: 2.5rem;
+    font-weight: bold;
+    margin-bottom: 0.5rem;
+}
+
+.dashboard-subtitle {
+    opacity: 0.9;
+    font-size: 1.2rem;
+}
+
+.metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.metric-card {
+    background: white;
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    border-left: 4px solid #007bff;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.metric-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+}
+
+.metric-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 100px;
+    height: 100px;
+    background: linear-gradient(135deg, rgba(0,123,255,0.1) 0%, rgba(0,123,255,0.05) 100%);
+    border-radius: 0 12px 0 100px;
+}
+
+.metric-value {
+    font-size: 2.5rem;
+    font-weight: bold;
+    color: #2c3e50;
+    margin-bottom: 0.5rem;
+    position: relative;
+    z-index: 1;
+}
+
+.metric-label {
+    color: #6c757d;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    position: relative;
+    z-index: 1;
+}
+
+.metric-change {
+    font-size: 0.85rem;
+    margin-top: 0.5rem;
+    position: relative;
+    z-index: 1;
+}
+
+.metric-change.positive {
+    color: #28a745;
+}
+
+.metric-change.negative {
+    color: #dc3545;
+}
+
+.chart-container {
+    background: white;
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    margin-bottom: 2rem;
+}
+
+.chart-header {
+    display: flex;
+    justify-content: between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.chart-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #2c3e50;
+}
+
+.chart-controls {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.chart-controls .btn {
+    padding: 0.25rem 0.75rem;
+    font-size: 0.85rem;
+}
+
+.chart-wrapper {
+    position: relative;
+    height: 400px;
+    margin-bottom: 1rem;
+}
+
+.chart-legend {
+    display: flex;
+    justify-content: center;
+    gap: 1.5rem;
+    margin-top: 1rem;
+    flex-wrap: wrap;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.85rem;
+}
+
+.legend-color {
+    width: 12px;
+    height: 12px;
+    border-radius: 2px;
+}
+
+.real-time-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.25rem 0.75rem;
+    background: #28a745;
+    color: white;
+    border-radius: 20px;
+    font-size: 0.75rem;
+}
+
+.real-time-dot {
+    width: 6px;
+    height: 6px;
+    background: white;
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% { opacity: 1; }
+    50% { opacity: 0.5; }
+    100% { opacity: 1; }
+}
+
+.data-table {
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+}
+
+.data-table .table {
+    margin-bottom: 0;
+}
+
+.data-table .table th {
+    background-color: #f8f9fa;
+    border-bottom: 2px solid #dee2e6;
+    font-weight: 600;
+    color: #495057;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.progress-ring {
+    width: 60px;
+    height: 60px;
+}
+
+.progress-ring-circle {
+    transition: stroke-dashoffset 0.35s;
+    transform: rotate(-90deg);
+    transform-origin: 50% 50%;
+}
+
+.heatmap-container {
+    display: grid;
+    grid-template-columns: 80px repeat(7, 1fr);
+    gap: 2px;
+    margin-top: 1rem;
+}
+
+.heatmap-cell {
+    aspect-ratio: 1;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+    color: white;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.heatmap-cell:hover {
+    transform: scale(1.1);
+    z-index: 10;
+}
+
+.heatmap-label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    color: #6c757d;
+    font-weight: 500;
+}
+
+.heatmap-day-label {
+    grid-column: 1;
+}
+
+.heatmap-hour-label {
+    grid-row: 1;
+}
+
+.filter-panel {
+    background: white;
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    margin-bottom: 2rem;
+}
+
+.date-range-picker {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.export-menu {
+    position: relative;
+    display: inline-block;
+}
+
+.export-dropdown {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    padding: 0.5rem;
+    min-width: 200px;
+    z-index: 1000;
+    display: none;
+}
+
+.export-dropdown.show {
+    display: block;
+}
+
+.export-item {
+    display: block;
+    padding: 0.5rem 1rem;
+    color: #495057;
+    text-decoration: none;
+    border-radius: 4px;
+    transition: background-color 0.2s ease;
+}
+
+.export-item:hover {
+    background-color: #f8f9fa;
+    color: #007bff;
+}
+
+.loading-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(255,255,255,0.9);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    border-radius: 12px;
+}
+
+.loading-spinner {
+    width: 40px;
+    height: 40px;
+    border: 4px solid #f3f3f3;
+    border-top: 4px solid #007bff;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.tooltip-custom {
+    position: absolute;
+    background: rgba(0,0,0,0.8);
+    color: white;
+    padding: 0.5rem;
+    border-radius: 4px;
+    font-size: 0.85rem;
+    pointer-events: none;
+    z-index: 1001;
+    max-width: 200px;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Dashboard Header -->
+    <div class="dashboard-header">
+        <div class="row align-items-center">
+            <div class="col">
+                <div class="dashboard-title">
+                    <i class="fas fa-chart-line"></i> Analytics Dashboard
+                </div>
+                <div class="dashboard-subtitle">
+                    Real-time insights and interactive visualizations
+                    <span class="real-time-indicator ms-3">
+                        <span class="real-time-dot"></span>
+                        Live Data
+                    </span>
+                </div>
+            </div>
+            <div class="col-auto">
+                <div class="export-menu">
+                    <button class="btn btn-outline-light" onclick="toggleExportMenu()">
+                        <i class="fas fa-download"></i> Export
+                    </button>
+                    <div class="export-dropdown" id="exportDropdown">
+                        <a href="#" class="export-item" onclick="exportData('pdf')">
+                            <i class="fas fa-file-pdf"></i> Export as PDF
+                        </a>
+                        <a href="#" class="export-item" onclick="exportData('excel')">
+                            <i class="fas fa-file-excel"></i> Export as Excel
+                        </a>
+                        <a href="#" class="export-item" onclick="exportData('csv')">
+                            <i class="fas fa-file-csv"></i> Export as CSV
+                        </a>
+                        <a href="#" class="export-item" onclick="exportData('json')">
+                            <i class="fas fa-code"></i> Export as JSON
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter Panel -->
+    <div class="filter-panel">
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <h6><i class="fas fa-filter"></i> Filters</h6>
+                <div class="date-range-picker">
+                    <label class="form-label mb-0 me-2">Date Range:</label>
+                    <input type="date" class="form-control form-control-sm" id="startDate" value="{{ (now - timedelta(days=30)).strftime('%Y-%m-%d') }}">
+                    <span class="mx-2">to</span>
+                    <input type="date" class="form-control form-control-sm" id="endDate" value="{{ now.strftime('%Y-%m-%d') }}">
+                    <button class="btn btn-primary btn-sm ms-2" onclick="applyFilters()">
+                        <i class="fas fa-check"></i> Apply
+                    </button>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="btn-group float-end">
+                    <button class="btn btn-outline-secondary btn-sm" onclick="resetFilters()">
+                        <i class="fas fa-undo"></i> Reset
+                    </button>
+                    <button class="btn btn-outline-info btn-sm" onclick="refreshAllCharts()">
+                        <i class="fas fa-sync-alt"></i> Refresh
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Key Metrics -->
+    <div class="metrics-grid">
+        <div class="metric-card">
+            <div class="metric-value" id="totalUsersMetric">{{ system_analytics.user_metrics.total_users }}</div>
+            <div class="metric-label">Total Users</div>
+            <div class="metric-change positive">
+                <i class="fas fa-arrow-up"></i> 
+                +{{ system_analytics.user_metrics.new_users }} this month
+            </div>
+        </div>
+        
+        <div class="metric-card" style="border-left-color: #28a745;">
+            <div class="metric-value" id="activeUsersMetric">{{ system_analytics.user_metrics.active_users }}</div>
+            <div class="metric-label">Active Users</div>
+            <div class="metric-change positive">
+                <i class="fas fa-arrow-up"></i> 
+                {{ "%.1f"|format((system_analytics.user_metrics.active_users / system_analytics.user_metrics.total_users * 100)) }}% engagement
+            </div>
+        </div>
+        
+        <div class="metric-card" style="border-left-color: #ffc107;">
+            <div class="metric-value" id="revenueMetric">${{ "%.1f"|format(system_analytics.revenue_metrics.total_revenue / 1000) }}k</div>
+            <div class="metric-label">Total Revenue</div>
+            <div class="metric-change positive">
+                <i class="fas fa-arrow-up"></i>
+                ${{ "%.1f"|format(system_analytics.revenue_metrics.monthly_revenue / 1000) }}k this month
+            </div>
+        </div>
+        
+        <div class="metric-card" style="border-left-color: #17a2b8;">
+            <div class="metric-value" id="coursesMetric">{{ system_analytics.course_metrics.total_courses }}</div>
+            <div class="metric-label">Active Courses</div>
+            <div class="metric-change positive">
+                <i class="fas fa-arrow-up"></i> 
+                {{ system_analytics.course_metrics.active_courses }} published
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row 1 -->
+    <div class="row">
+        <!-- User Growth Chart -->
+        <div class="col-lg-8">
+            <div class="chart-container">
+                <div class="chart-header">
+                    <h5 class="chart-title"><i class="fas fa-chart-area"></i> User Growth Trend</h5>
+                    <div class="chart-controls">
+                        <button class="btn btn-sm btn-outline-primary active" onclick="updateUserGrowthChart('week')">Week</button>
+                        <button class="btn btn-sm btn-outline-primary" onclick="updateUserGrowthChart('month')">Month</button>
+                        <button class="btn btn-sm btn-outline-primary" onclick="updateUserGrowthChart('year')">Year</button>
+                    </div>
+                </div>
+                <div class="chart-wrapper">
+                    <canvas id="userGrowthChart"></canvas>
+                    <div class="loading-overlay" id="userGrowthLoading" style="display: none;">
+                        <div class="loading-spinner"></div>
+                    </div>
+                </div>
+                <div class="chart-legend" id="userGrowthLegend"></div>
+            </div>
+        </div>
+        
+        <!-- Course Completion Pie Chart -->
+        <div class="col-lg-4">
+            <div class="chart-container">
+                <div class="chart-header">
+                    <h5 class="chart-title"><i class="fas fa-chart-pie"></i> Course Status</h5>
+                </div>
+                <div class="chart-wrapper">
+                    <canvas id="courseStatusChart"></canvas>
+                </div>
+                <div class="chart-legend" id="courseStatusLegend"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row 2 -->
+    <div class="row">
+        <!-- Revenue Chart -->
+        <div class="col-lg-6">
+            <div class="chart-container">
+                <div class="chart-header">
+                    <h5 class="chart-title"><i class="fas fa-dollar-sign"></i> Revenue Analytics</h5>
+                    <div class="chart-controls">
+                        <button class="btn btn-sm btn-outline-primary active" onclick="updateRevenueChart('monthly')">Monthly</button>
+                        <button class="btn btn-sm btn-outline-primary" onclick="updateRevenueChart('weekly')">Weekly</button>
+                    </div>
+                </div>
+                <div class="chart-wrapper">
+                    <canvas id="revenueChart"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Engagement Heatmap -->
+        <div class="col-lg-6">
+            <div class="chart-container">
+                <div class="chart-header">
+                    <h5 class="chart-title"><i class="fas fa-fire"></i> Activity Heatmap</h5>
+                </div>
+                <div class="heatmap-container" id="activityHeatmap">
+                    <!-- Heatmap will be generated by JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row 3 -->
+    <div class="row">
+        <!-- Course Performance -->
+        <div class="col-lg-8">
+            <div class="chart-container">
+                <div class="chart-header">
+                    <h5 class="chart-title"><i class="fas fa-graduation-cap"></i> Course Performance</h5>
+                    <div class="chart-controls">
+                        <select class="form-select form-select-sm" id="coursePerformanceFilter" onchange="updateCoursePerformanceChart()">
+                            <option value="all">All Courses</option>
+                            <option value="top10">Top 10 Courses</option>
+                            <option value="recent">Recently Added</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="chart-wrapper">
+                    <canvas id="coursePerformanceChart"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <!-- User Retention -->
+        <div class="col-lg-4">
+            <div class="chart-container">
+                <div class="chart-header">
+                    <h5 class="chart-title"><i class="fas fa-user-check"></i> User Retention</h5>
+                </div>
+                <div class="chart-wrapper">
+                    <canvas id="retentionChart"></canvas>
+                </div>
+                <div class="text-center mt-3">
+                    <small class="text-muted">
+                        <i class="fas fa-info-circle"></i>
+                        Day 1, 7, 30, 90 retention rates
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Data Table -->
+    <div class="row mt-4">
+        <div class="col">
+            <div class="data-table">
+                <div class="p-3 border-bottom">
+                    <h5 class="mb-0"><i class="fas fa-table"></i> Detailed Analytics</h5>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover" id="analyticsTable">
+                        <thead>
+                            <tr>
+                                <th>Course</th>
+                                <th>Enrollments</th>
+                                <th>Completion Rate</th>
+                                <th>Revenue</th>
+                                <th>Avg. Score</th>
+                                <th>Last Activity</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="analyticsTableBody">
+                            <!-- Table rows will be populated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Custom Tooltip -->
+<div class="tooltip-custom" id="customTooltip" style="display: none;"></div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns"></script>
+<script>
+// Chart instances
+let userGrowthChart, courseStatusChart, revenueChart, coursePerformanceChart, retentionChart;
+
+// Initialize all charts on page load
+document.addEventListener('DOMContentLoaded', function() {
+    initializeUserGrowthChart();
+    initializeCourseStatusChart();
+    initializeRevenueChart();
+    initializeCoursePerformanceChart();
+    initializeRetentionChart();
+    generateActivityHeatmap();
+    populateAnalyticsTable();
+    
+    // Set up real-time updates
+    startRealTimeUpdates();
+});
+
+function initializeUserGrowthChart() {
+    const ctx = document.getElementById('userGrowthChart').getContext('2d');
+    
+    userGrowthChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: generateDateLabels(30),
+            datasets: [{
+                label: 'New Users',
+                data: generateRandomData(30, 5, 25),
+                borderColor: '#007bff',
+                backgroundColor: 'rgba(0, 123, 255, 0.1)',
+                tension: 0.4,
+                fill: true
+            }, {
+                label: 'Active Users',
+                data: generateRandomData(30, 50, 200),
+                borderColor: '#28a745',
+                backgroundColor: 'rgba(40, 167, 69, 0.1)',
+                tension: 0.4,
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: {
+                mode: 'index',
+                intersect: false,
+            },
+            plugins: {
+                legend: {
+                    position: 'top',
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return context.dataset.label + ': ' + context.parsed.y;
+                        }
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: {
+                        color: 'rgba(0, 0, 0, 0.05)'
+                    }
+                },
+                x: {
+                    grid: {
+                        display: false
+                    }
+                }
+            }
+        }
+    });
+}
+
+function initializeCourseStatusChart() {
+    const ctx = document.getElementById('courseStatusChart').getContext('2d');
+    
+    courseStatusChart = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Completed', 'In Progress', 'Not Started'],
+            datasets: [{
+                data: [145, 289, 123],
+                backgroundColor: ['#28a745', '#ffc107', '#dc3545'],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                            const percentage = ((context.parsed / total) * 100).toFixed(1);
+                            return context.label + ': ' + context.parsed + ' (' + percentage + '%)';
+                        }
+                    }
+                }
+            }
+        }
+    });
+}
+
+function initializeRevenueChart() {
+    const ctx = document.getElementById('revenueChart').getContext('2d');
+    
+    revenueChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+            datasets: [{
+                label: 'Revenue',
+                data: [12500, 18900, 22300, 19800, 24600, 28900],
+                backgroundColor: 'rgba(255, 193, 7, 0.8)',
+                borderColor: '#ffc107',
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return 'Revenue: $' + context.parsed.y.toLocaleString();
+                        }
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function(value) {
+                            return '$' + value.toLocaleString();
+                        }
+                    }
+                }
+            }
+        }
+    });
+}
+
+function initializeCoursePerformanceChart() {
+    const ctx = document.getElementById('coursePerformanceChart').getContext('2d');
+    
+    coursePerformanceChart = new Chart(ctx, {
+        type: 'radar',
+        data: {
+            labels: ['Enrollments', 'Completion', 'Satisfaction', 'Revenue', 'Engagement'],
+            datasets: [{
+                label: 'Course A',
+                data: [85, 92, 88, 76, 90],
+                borderColor: '#007bff',
+                backgroundColor: 'rgba(0, 123, 255, 0.2)',
+            }, {
+                label: 'Course B',
+                data: [78, 85, 92, 88, 82],
+                borderColor: '#28a745',
+                backgroundColor: 'rgba(40, 167, 69, 0.2)',
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                r: {
+                    beginAtZero: true,
+                    max: 100
+                }
+            }
+        }
+    });
+}
+
+function initializeRetentionChart() {
+    const ctx = document.getElementById('retentionChart').getContext('2d');
+    
+    retentionChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: ['Day 1', 'Day 7', 'Day 30', 'Day 90'],
+            datasets: [{
+                label: 'Retention Rate',
+                data: [85, 72, 58, 45],
+                backgroundColor: [
+                    'rgba(40, 167, 69, 0.8)',
+                    'rgba(40, 167, 69, 0.7)',
+                    'rgba(255, 193, 7, 0.8)',
+                    'rgba(220, 53, 69, 0.8)'
+                ],
+                borderColor: [
+                    '#28a745',
+                    '#28a745',
+                    '#ffc107',
+                    '#dc3545'
+                ],
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return 'Retention: ' + context.parsed.y + '%';
+                        }
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 100,
+                    ticks: {
+                        callback: function(value) {
+                            return value + '%';
+                        }
+                    }
+                }
+            }
+        }
+    });
+}
+
+function generateActivityHeatmap() {
+    const container = document.getElementById('activityHeatmap');
+    const hours = ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00'];
+    const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    
+    let html = '<div class="heatmap-day-label"></div>';
+    
+    // Hour labels
+    hours.forEach(hour => {
+        html += `<div class="heatmap-hour-label">${hour}</div>`;
+    });
+    
+    // Heatmap cells
+    days.forEach((day, dayIndex) => {
+        html += `<div class="heatmap-day-label">${day}</div>`;
+        hours.forEach((hour, hourIndex) => {
+            const intensity = Math.random();
+            const color = getHeatmapColor(intensity);
+            html += `<div class="heatmap-cell" style="background-color: ${color};" 
+                         data-day="${day}" data-hour="${hour}" 
+                         onmouseover="showHeatmapTooltip(event, '${day}', '${hour}', ${intensity})"
+                         onmouseout="hideTooltip()">
+                         ${Math.floor(intensity * 100)}
+                     </div>`;
+        });
+    });
+    
+    container.innerHTML = html;
+}
+
+function getHeatmapColor(intensity) {
+    // Color gradient from blue to red
+    if (intensity < 0.2) return '#e3f2fd';
+    if (intensity < 0.4) return '#90caf9';
+    if (intensity < 0.6) return '#42a5f5';
+    if (intensity < 0.8) return '#ff9800';
+    return '#f44336';
+}
+
+function populateAnalyticsTable() {
+    const tableBody = document.getElementById('analyticsTableBody');
+    const courses = [
+        { name: 'Python for Beginners', enrollments: 245, completion: 78, revenue: 12250, score: 85, activity: '2 hours ago' },
+        { name: 'Web Development Bootcamp', enrollments: 189, completion: 82, revenue: 9450, score: 88, activity: '5 hours ago' },
+        { name: 'Data Science Fundamentals', enrollments: 156, completion: 71, revenue: 7800, score: 79, activity: '1 day ago' },
+        { name: 'Machine Learning A-Z', enrollments: 134, completion: 68, revenue: 6700, score: 82, activity: '2 days ago' },
+        { name: 'React Complete Guide', enrollments: 98, completion: 85, revenue: 4900, score: 91, activity: '3 days ago' }
+    ];
+    
+    let html = '';
+    courses.forEach(course => {
+        html += `
+            <tr>
+                <td><strong>${course.name}</strong></td>
+                <td>${course.enrollments}</td>
+                <td>
+                    <div class="progress" style="height: 20px; width: 100px;">
+                        <div class="progress-bar" style="width: ${course.completion}%">${course.completion}%</div>
+                    </div>
+                </td>
+                <td>$${course.revenue.toLocaleString()}</td>
+                <td>${course.score}%</td>
+                <td>${course.activity}</td>
+                <td>
+                    <div class="btn-group btn-group-sm">
+                        <button class="btn btn-outline-primary" onclick="viewCourseDetails('${course.name}')">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        <button class="btn btn-outline-info" onclick="exportCourseData('${course.name}')">
+                            <i class="fas fa-download"></i>
+                        </button>
+                    </div>
+                </td>
+            </tr>
+        `;
+    });
+    
+    tableBody.innerHTML = html;
+}
+
+// Utility functions
+function generateDateLabels(days) {
+    const labels = [];
+    const today = new Date();
+    
+    for (let i = days - 1; i >= 0; i--) {
+        const date = new Date(today);
+        date.setDate(date.getDate() - i);
+        labels.push(date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }));
+    }
+    
+    return labels;
+}
+
+function generateRandomData(count, min, max) {
+    const data = [];
+    for (let i = 0; i < count; i++) {
+        data.push(Math.floor(Math.random() * (max - min + 1)) + min);
+    }
+    return data;
+}
+
+// Chart update functions
+function updateUserGrowthChart(period) {
+    showLoading('userGrowthLoading');
+    
+    // Update button states
+    document.querySelectorAll('#userGrowthChart').parentElement.parentElement.querySelectorAll('.chart-controls .btn').forEach(btn => {
+        btn.classList.remove('active');
+    });
+    event.target.classList.add('active');
+    
+    // Simulate API call
+    setTimeout(() => {
+        let days, labels;
+        switch(period) {
+            case 'week':
+                days = 7;
+                break;
+            case 'month':
+                days = 30;
+                break;
+            case 'year':
+                days = 365;
+                break;
+        }
+        
+        userGrowthChart.data.labels = generateDateLabels(days);
+        userGrowthChart.data.datasets[0].data = generateRandomData(days, 5, 25);
+        userGrowthChart.data.datasets[1].data = generateRandomData(days, 50, 200);
+        userGrowthChart.update();
+        
+        hideLoading('userGrowthLoading');
+    }, 500);
+}
+
+function updateRevenueChart(period) {
+    // Update button states
+    document.querySelectorAll('#revenueChart').parentElement.parentElement.querySelectorAll('.chart-controls .btn').forEach(btn => {
+        btn.classList.remove('active');
+    });
+    event.target.classList.add('active');
+    
+    // Update chart data based on period
+    if (period === 'weekly') {
+        revenueChart.data.labels = ['Week 1', 'Week 2', 'Week 3', 'Week 4'];
+        revenueChart.data.datasets[0].data = [4500, 5200, 4800, 6100];
+    } else {
+        revenueChart.data.labels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
+        revenueChart.data.datasets[0].data = [12500, 18900, 22300, 19800, 24600, 28900];
+    }
+    
+    revenueChart.update();
+}
+
+function updateCoursePerformanceChart() {
+    const filter = document.getElementById('coursePerformanceFilter').value;
+    
+    // Update chart based on filter
+    // This would typically fetch new data from the server
+    coursePerformanceChart.update();
+}
+
+// Real-time updates
+function startRealTimeUpdates() {
+    // Update metrics every 30 seconds
+    setInterval(updateMetrics, 30000);
+    
+    // Update charts every 5 minutes
+    setInterval(updateCharts, 300000);
+}
+
+function updateMetrics() {
+    // Simulate real-time metric updates
+    const totalUsers = document.getElementById('totalUsersMetric');
+    const currentValue = parseInt(totalUsers.textContent);
+    totalUsers.textContent = currentValue + Math.floor(Math.random() * 3);
+    
+    // Add animation
+    totalUsers.style.transform = 'scale(1.1)';
+    setTimeout(() => {
+        totalUsers.style.transform = 'scale(1)';
+    }, 200);
+}
+
+function updateCharts() {
+    // Refresh all charts with latest data
+    userGrowthChart.update();
+    courseStatusChart.update();
+    revenueChart.update();
+    coursePerformanceChart.update();
+    retentionChart.update();
+}
+
+// UI functions
+function toggleExportMenu() {
+    const dropdown = document.getElementById('exportDropdown');
+    dropdown.classList.toggle('show');
+}
+
+function exportData(format) {
+    console.log('Exporting data as', format);
+    // Implement export functionality
+    toggleExportMenu();
+}
+
+function showHeatmapTooltip(event, day, hour, intensity) {
+    const tooltip = document.getElementById('customTooltip');
+    tooltip.innerHTML = `<strong>${day} ${hour}</strong><br>Activity: ${Math.floor(intensity * 100)}%`;
+    tooltip.style.display = 'block';
+    tooltip.style.left = event.pageX + 10 + 'px';
+    tooltip.style.top = event.pageY - 30 + 'px';
+}
+
+function hideTooltip() {
+    document.getElementById('customTooltip').style.display = 'none';
+}
+
+function showLoading(chartId) {
+    document.getElementById(chartId).style.display = 'flex';
+}
+
+function hideLoading(chartId) {
+    document.getElementById(chartId).style.display = 'none';
+}
+
+function applyFilters() {
+    const startDate = document.getElementById('startDate').value;
+    const endDate = document.getElementById('endDate').value;
+    
+    console.log('Applying filters:', startDate, 'to', endDate);
+    
+    // Refresh all charts with new date range
+    refreshAllCharts();
+}
+
+function resetFilters() {
+    document.getElementById('startDate').value = '';
+    document.getElementById('endDate').value = '';
+    
+    // Reset charts to default view
+    refreshAllCharts();
+}
+
+function refreshAllCharts() {
+    // Show loading states
+    showLoading('userGrowthLoading');
+    
+    // Simulate data refresh
+    setTimeout(() => {
+        updateCharts();
+        hideLoading('userGrowthLoading');
+    }, 1000);
+}
+
+function viewCourseDetails(courseName) {
+    console.log('Viewing details for:', courseName);
+    // Navigate to course details page
+}
+
+function exportCourseData(courseName) {
+    console.log('Exporting data for:', courseName);
+    // Export course-specific data
+}
+
+// Close dropdown when clicking outside
+document.addEventListener('click', function(event) {
+    if (!event.target.closest('.export-menu')) {
+        document.getElementById('exportDropdown').classList.remove('show');
+    }
+});
+</script>
+{% endblock %}

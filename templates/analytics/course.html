@@ -1,0 +1,556 @@
+{% extends "base.html" %}
+
+{% block title %}Course Analytics - {{ course.title }}{% endblock %}
+
+{% block extra_css %}
+<style>
+.analytics-overview {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.metric-card {
+    background: white;
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    border-left: 4px solid #007bff;
+    transition: transform 0.2s ease;
+}
+
+.metric-card:hover {
+    transform: translateY(-2px);
+}
+
+.metric-value {
+    font-size: 2.5rem;
+    font-weight: bold;
+    color: #2c3e50;
+    margin-bottom: 0.5rem;
+}
+
+.metric-label {
+    color: #6c757d;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.metric-change {
+    font-size: 0.85rem;
+    margin-top: 0.5rem;
+}
+
+.metric-change.positive {
+    color: #28a745;
+}
+
+.metric-change.negative {
+    color: #dc3545;
+}
+
+.chart-container {
+    background: white;
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    margin-bottom: 2rem;
+}
+
+.chart-header {
+    display: flex;
+    justify-content: between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+}
+
+.chart-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #2c3e50;
+}
+
+.chart-controls {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.chart-controls .btn {
+    padding: 0.25rem 0.75rem;
+    font-size: 0.85rem;
+}
+
+.student-table {
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+}
+
+.student-table .table {
+    margin-bottom: 0;
+}
+
+.student-table .table th {
+    background-color: #f8f9fa;
+    border-bottom: 2px solid #dee2e6;
+    font-weight: 600;
+    color: #495057;
+}
+
+.progress-ring {
+    width: 120px;
+    height: 120px;
+    margin: 0 auto;
+}
+
+.progress-ring-circle {
+    transition: stroke-dashoffset 0.35s;
+    transform: rotate(-90deg);
+    transform-origin: 50% 50%;
+}
+
+.engagement-indicator {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    margin-right: 0.5rem;
+}
+
+.engagement-high {
+    background-color: #28a745;
+}
+
+.engagement-medium {
+    background-color: #ffc107;
+}
+
+.engagement-low {
+    background-color: #dc3545;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-top: 1rem;
+}
+
+.stat-item {
+    text-align: center;
+    padding: 1rem;
+    background: #f8f9fa;
+    border-radius: 8px;
+}
+
+.stat-value {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #007bff;
+}
+
+.stat-label {
+    font-size: 0.85rem;
+    color: #6c757d;
+    margin-top: 0.25rem;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{{ url_for('analytics.dashboard') }}">Analytics</a></li>
+                    <li class="breadcrumb-item"><a href="{{ url_for('course.list_courses') }}">Courses</a></li>
+                    <li class="breadcrumb-item active">{{ course.title }}</li>
+                </ol>
+            </nav>
+            <h2><i class="fas fa-chart-line"></i> Course Analytics</h2>
+            <p class="text-muted">{{ course.title }} - Performance insights and metrics</p>
+        </div>
+        <div class="col-auto">
+            <div class="btn-group">
+                <button class="btn btn-outline-primary" onclick="refreshAnalytics()">
+                    <i class="fas fa-sync-alt"></i> Refresh
+                </button>
+                <a href="{{ url_for('analytics.export_course_analytics', course_id=course.id) }}" 
+                   class="btn btn-success">
+                    <i class="fas fa-download"></i> Export CSV
+                </a>
+                <button class="btn btn-info" onclick="generateReport()">
+                    <i class="fas fa-file-alt"></i> Generate Report
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Overview Metrics -->
+    <div class="analytics-overview">
+        <div class="metric-card">
+            <div class="metric-value">{{ analytics.enrollment_metrics.total_enrollments }}</div>
+            <div class="metric-label">Total Enrollments</div>
+            <div class="metric-change positive">
+                <i class="fas fa-arrow-up"></i> 
+                {{ analytics.enrollment_metrics.active_enrollments }} active
+            </div>
+        </div>
+        
+        <div class="metric-card" style="border-left-color: #28a745;">
+            <div class="metric-value">{{ "%.1f"|format(analytics.enrollment_metrics.completion_rate) }}%</div>
+            <div class="metric-label">Completion Rate</div>
+            <div class="metric-change {{ 'positive' if analytics.enrollment_metrics.completion_rate > 70 else 'negative' }}">
+                <i class="fas fa-{{ 'arrow-up' if analytics.enrollment_metrics.completion_rate > 70 else 'arrow-down' }}"></i>
+                {{ "%.1f"|format(analytics.enrollment_metrics.dropoff_rate) }}% dropoff
+            </div>
+        </div>
+        
+        <div class="metric-card" style="border-left-color: #ffc107;">
+            <div class="metric-value">${{ "%.2f"|format(analytics.revenue_metrics.total_revenue) }}</div>
+            <div class="metric-label">Total Revenue</div>
+            <div class="metric-change positive">
+                <i class="fas fa-arrow-up"></i>
+                ${{ "%.2f"|format(analytics.revenue_metrics.average_revenue_per_student) }} avg/student
+            </div>
+        </div>
+        
+        <div class="metric-card" style="border-left-color: #17a2b8;">
+            <div class="metric-value">{{ "%.1f"|format(analytics.engagement_metrics.average_lesson_completion) }}%</div>
+            <div class="metric-label">Lesson Completion</div>
+            <div class="metric-change positive">
+                <i class="fas fa-clock"></i>
+                {{ analytics.engagement_metrics.average_time_to_complete }} days avg
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Engagement Chart -->
+        <div class="col-lg-8">
+            <div class="chart-container">
+                <div class="chart-header">
+                    <h5 class="chart-title"><i class="fas fa-chart-area"></i> Enrollment Trend</h5>
+                    <div class="chart-controls">
+                        <button class="btn btn-sm btn-outline-primary" onclick="updateChart('week')">Week</button>
+                        <button class="btn btn-sm btn-outline-primary active" onclick="updateChart('month')">Month</button>
+                        <button class="btn btn-sm btn-outline-primary" onclick="updateChart('year')">Year</button>
+                    </div>
+                </div>
+                <canvas id="enrollmentChart" height="300"></canvas>
+            </div>
+        </div>
+        
+        <!-- Completion Progress -->
+        <div class="col-lg-4">
+            <div class="chart-container">
+                <div class="chart-header">
+                    <h5 class="chart-title"><i class="fas fa-chart-pie"></i> Completion Status</h5>
+                </div>
+                <canvas id="completionChart" height="300"></canvas>
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <div class="stat-value">{{ analytics.enrollment_metrics.active_enrollments }}</div>
+                        <div class="stat-label">In Progress</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value">{{ (analytics.enrollment_metrics.total_enrollments * analytics.enrollment_metrics.completion_rate / 100)|round|int }}</div>
+                        <div class="stat-label">Completed</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Top Performers -->
+        <div class="col-lg-6">
+            <div class="chart-container">
+                <div class="chart-header">
+                    <h5 class="chart-title"><i class="fas fa-trophy"></i> Top Performers</h5>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>Engagement</th>
+                                <th>Completion</th>
+                                <th>Time Spent</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for performer in analytics.top_performers[:5] %}
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <img src="{{ performer.profile_picture or '/static/img/default-avatar.png' }}" 
+                                             class="rounded-circle me-2" width="32" height="32">
+                                        <div>
+                                            <div class="fw-bold">{{ performer.username }}</div>
+                                            <small class="text-muted">{{ performer.email }}</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="engagement-indicator engagement-{{ 'high' if performer.avg_engagement_score > 70 else 'medium' if performer.avg_engagement_score > 40 else 'low' }}"></span>
+                                    {{ "%.1f"|format(performer.avg_engagement_score) }}%
+                                </td>
+                                <td>
+                                    <div class="progress" style="height: 6px;">
+                                        <div class="progress-bar" style="width: {{ performer.avg_completion_rate }}%"></div>
+                                    </div>
+                                    <small>{{ "%.1f"|format(performer.avg_completion_rate) }}%</small>
+                                </td>
+                                <td>
+                                    <i class="fas fa-clock text-muted"></i>
+                                    {{ (performer.total_time_spent / 3600)|round(1) }}h
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <!-- At-Risk Students -->
+        <div class="col-lg-6">
+            <div class="chart-container">
+                <div class="chart-header">
+                    <h5 class="chart-title"><i class="fas fa-exclamation-triangle text-warning"></i> At-Risk Students</h5>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>Risk Level</th>
+                                <th>Engagement</th>
+                                <th>Last Activity</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for student in analytics.at_risk_students[:5] %}
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <img src="{{ student.profile_picture or '/static/img/default-avatar.png' }}" 
+                                             class="rounded-circle me-2" width="32" height="32">
+                                        <div>
+                                            <div class="fw-bold">{{ student.username }}</div>
+                                            <small class="text-muted">{{ student.email }}</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge bg-{{ 'danger' if student.risk_level == 'high' else 'warning' }}">
+                                        {{ student.risk_level.title() }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="engagement-indicator engagement-{{ 'high' if student.avg_engagement_score > 70 else 'medium' if student.avg_engagement_score > 40 else 'low' }}"></span>
+                                    {{ "%.1f"|format(student.avg_engagement_score) }}%
+                                </td>
+                                <td>
+                                    <small class="text-muted">{{ student.days_since_last_activity }} days ago</small>
+                                </td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-primary" 
+                                            onclick="contactStudent({{ student.user_id }})">
+                                        <i class="fas fa-envelope"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Enrolled Students Table -->
+    <div class="row mt-4">
+        <div class="col">
+            <div class="student-table">
+                <div class="p-3 border-bottom">
+                    <h5 class="mb-0"><i class="fas fa-users"></i> Enrolled Students ({{ enrolled_students|length }})</h5>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>Enrolled</th>
+                                <th>Status</th>
+                                <th>Progress</th>
+                                <th>Last Activity</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for enrollment in enrolled_students %}
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <img src="/static/img/default-avatar.png" 
+                                             class="rounded-circle me-2" width="32" height="32">
+                                        <div>
+                                            <div class="fw-bold">{{ enrollment.username }}</div>
+                                            <small class="text-muted">{{ enrollment.email }}</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <small>{{ enrollment.enrolled_at.strftime('%Y-%m-%d') if enrollment.enrolled_at else 'N/A' }}</small>
+                                </td>
+                                <td>
+                                    <span class="badge bg-{{ 'success' if enrollment.status == 'completed' else 'primary' if enrollment.status == 'active' else 'secondary' }}">
+                                        {{ enrollment.status.title() }}
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if enrollment.progress %}
+                                    <div class="progress" style="height: 6px; width: 100px;">
+                                        <div class="progress-bar" style="width: {{ enrollment.progress }}%"></div>
+                                    </div>
+                                    <small>{{ enrollment.progress }}%</small>
+                                    {% else %}
+                                    <span class="text-muted">Not started</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <small class="text-muted">
+                                        {% if enrollment.completed_at %}
+                                            Completed {{ enrollment.completed_at.strftime('%Y-%m-%d') }}
+                                        {% else %}
+                                            Active
+                                        {% endif %}
+                                    </small>
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <button class="btn btn-outline-primary" 
+                                                onclick="viewStudentProgress({{ enrollment.user_id }})">
+                                            <i class="fas fa-chart-line"></i>
+                                        </button>
+                                        <button class="btn btn-outline-info" 
+                                                onclick="sendMessage({{ enrollment.user_id }})">
+                                            <i class="fas fa-comment"></i>
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+// Enrollment Trend Chart
+const enrollmentCtx = document.getElementById('enrollmentChart').getContext('2d');
+const enrollmentChart = new Chart(enrollmentCtx, {
+    type: 'line',
+    data: {
+        labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
+        datasets: [{
+            label: 'New Enrollments',
+            data: [12, 19, 15, 25],
+            borderColor: '#007bff',
+            backgroundColor: 'rgba(0, 123, 255, 0.1)',
+            tension: 0.4
+        }, {
+            label: 'Completions',
+            data: [5, 8, 12, 15],
+            borderColor: '#28a745',
+            backgroundColor: 'rgba(40, 167, 69, 0.1)',
+            tension: 0.4
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                position: 'top',
+            }
+        },
+        scales: {
+            y: {
+                beginAtZero: true
+            }
+        }
+    }
+});
+
+// Completion Chart
+const completionCtx = document.getElementById('completionChart').getContext('2d');
+const completionChart = new Chart(completionCtx, {
+    type: 'doughnut',
+    data: {
+        labels: ['Completed', 'In Progress', 'Not Started'],
+        datasets: [{
+            data: [
+                {{ analytics.enrollment_metrics.total_enrollments * analytics.enrollment_metrics.completion_rate / 100 }},
+                {{ analytics.enrollment_metrics.active_enrollments }},
+                {{ analytics.enrollment_metrics.total_enrollments * (100 - analytics.enrollment_metrics.completion_rate) / 100 - analytics.enrollment_metrics.active_enrollments }}
+            ],
+            backgroundColor: ['#28a745', '#ffc107', '#dc3545']
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                position: 'bottom'
+            }
+        }
+    }
+});
+
+function refreshAnalytics() {
+    location.reload();
+}
+
+function updateChart(period) {
+    // Update chart based on period
+    console.log('Updating chart for period:', period);
+    // In production, this would fetch new data
+}
+
+function generateReport() {
+    // Generate comprehensive report
+    window.open('{{ url_for("analytics.export_course_analytics", course_id=course.id) }}', '_blank');
+}
+
+function contactStudent(studentId) {
+    // Open contact modal or redirect to messaging
+    console.log('Contacting student:', studentId);
+}
+
+function viewStudentProgress(studentId) {
+    // Navigate to student's detailed analytics
+    window.location.href = `/analytics/student/${studentId}`;
+}
+
+function sendMessage(studentId) {
+    // Open messaging interface
+    console.log('Sending message to student:', studentId);
+}
+</script>
+{% endblock %}

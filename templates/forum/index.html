@@ -1,0 +1,508 @@
+{% extends "base.html" %}
+
+{% block title %}Forums - {{ category.name if category else 'All Categories' }}{% endblock %}
+
+{% block extra_css %}
+<style>
+.forum-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 12px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+}
+
+.forum-title {
+    font-size: 2rem;
+    font-weight: bold;
+    margin-bottom: 0.5rem;
+}
+
+.forum-description {
+    opacity: 0.9;
+    font-size: 1.1rem;
+}
+
+.category-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.category-card {
+    background: white;
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    border-left: 4px solid #007bff;
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.category-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+}
+
+.category-icon {
+    width: 48px;
+    height: 48px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+}
+
+.category-name {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #2c3e50;
+    margin-bottom: 0.5rem;
+}
+
+.category-description {
+    color: #6c757d;
+    margin-bottom: 1rem;
+    font-size: 0.9rem;
+}
+
+.category-stats {
+    display: flex;
+    gap: 1rem;
+    font-size: 0.85rem;
+    color: #6c757d;
+}
+
+.stat-item {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.forum-list {
+    background: white;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+}
+
+.forum-item {
+    padding: 1.5rem;
+    border-bottom: 1px solid #f1f3f4;
+    transition: background-color 0.2s ease;
+}
+
+.forum-item:hover {
+    background-color: #f8f9fa;
+}
+
+.forum-item:last-child {
+    border-bottom: none;
+}
+
+.forum-main {
+    display: flex;
+    justify-content: between;
+    align-items: start;
+}
+
+.forum-info {
+    flex: 1;
+}
+
+.forum-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #2c3e50;
+    margin-bottom: 0.5rem;
+    text-decoration: none;
+}
+
+.forum-title:hover {
+    color: #007bff;
+}
+
+.forum-meta {
+    display: flex;
+    gap: 1rem;
+    font-size: 0.85rem;
+    color: #6c757d;
+    margin-bottom: 0.5rem;
+}
+
+.forum-description {
+    color: #6c757d;
+    font-size: 0.9rem;
+    line-height: 1.4;
+}
+
+.forum-stats {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.5rem;
+    min-width: 120px;
+}
+
+.thread-count, post-count {
+    font-size: 1.25rem;
+    font-weight: bold;
+    color: #007bff;
+}
+
+.last-activity {
+    font-size: 0.8rem;
+    color: #6c757d;
+    text-align: right;
+}
+
+.recent-threads {
+    margin-top: 0.5rem;
+}
+
+.recent-thread {
+    font-size: 0.85rem;
+    color: #6c757d;
+    margin-bottom: 0.25rem;
+}
+
+.recent-thread a {
+    color: #007bff;
+    text-decoration: none;
+}
+
+.recent-thread a:hover {
+    text-decoration: underline;
+.pinned-badge {
+    background: #ffc107;
+    color: #212529;
+    padding: 0.25rem 0.5rem;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    margin-left: 0.5rem;
+}
+
+.announcement-badge {
+    background: #dc3545;
+    color: white;
+    padding: 0.25rem 0.5rem;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    margin-left: 0.5rem;
+}
+
+.search-bar {
+    background: white;
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    margin-bottom: 2rem;
+}
+
+.forum-actions {
+    display: flex;
+    justify-content: between;
+    align-items: center;
+    margin-bottom: 2rem;
+}
+
+.breadcrumb-forum {
+    background: transparent;
+    padding: 0;
+    margin-bottom: 1rem;
+}
+
+.breadcrumb-forum .breadcrumb-item + .breadcrumb-item::before {
+    content: ">";
+    color: #6c757d;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 3rem;
+    color: #6c757d;
+}
+
+.empty-state i {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+    opacity: 0.5;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb breadcrumb-forum">
+            <li class="breadcrumb-item"><a href="{{ url_for('forum.index') }}">Forums</a></li>
+            {% if category %}
+            <li class="breadcrumb-item active">{{ category.name }}</li>
+            {% endif %}
+        </ol>
+    </nav>
+
+    <!-- Forum Header -->
+    <div class="forum-header">
+        <div class="forum-title">
+            {{ category.name if category else 'Discussion Forums' }}
+        </div>
+        <div class="forum-description">
+            {% if category %}
+                {{ category.description }}
+            {% else %}
+                Join the conversation, share knowledge, and connect with the community
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Search Bar -->
+    <div class="search-bar">
+        <form method="GET" action="{{ url_for('forum.search') }}">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <div class="input-group">
+                        <input type="text" class="form-control form-control-lg" 
+                               name="q" placeholder="Search forums, threads, and topics..." 
+                               value="{{ request.args.get('q', '') }}">
+                        <button class="btn btn-primary" type="submit">
+                            <i class="fas fa-search"></i> Search
+                        </button>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <select class="form-select" name="category_id">
+                        <option value="">All Categories</option>
+                        {% for cat in categories %}
+                        <option value="{{ cat.id }}" {% if request.args.get('category_id')|int == cat.id %}selected{% endif %}>
+                            {{ cat.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Forum Actions -->
+    <div class="forum-actions">
+        <div>
+            <div class="btn-group">
+                <a href="{{ url_for('forum.index') }}" class="btn btn-outline-primary {{ 'active' if not category }}">
+                    All Categories
+                </a>
+                {% for cat in categories %}
+                <a href="{{ url_for('forum.view_category', category_id=cat.id) }}" 
+                   class="btn btn-outline-primary {{ 'active' if category and category.id == cat.id }}">
+                    {{ cat.name }}
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+        <div>
+            {% if current_user.is_authenticated %}
+            <a href="{{ url_for('forum.popular_tags') }}" class="btn btn-outline-info me-2">
+                <i class="fas fa-tags"></i> Popular Tags
+            </a>
+            <a href="{{ url_for('forum.my_subscriptions') }}" class="btn btn-outline-secondary me-2">
+                <i class="fas fa-bell"></i> My Subscriptions
+            </a>
+            {% endif %}
+            {% if category and category.can_post and current_user.is_authenticated %}
+            <a href="{{ url_for('forum.create_forum', category_id=category.id) }}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> New Forum
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Content -->
+    {% if category %}
+        <!-- Show forums in this category -->
+        {% if forums %}
+        <div class="forum-list">
+            {% for forum in forums %}
+            <div class="forum-item">
+                <div class="forum-main">
+                    <div class="forum-info">
+                        <a href="{{ url_for('forum.view_forum', forum_id=forum.id) }}" class="forum-title">
+                            {{ forum.title }}
+                            {% if forum.is_pinned %}<span class="pinned-badge">Pinned</span>{% endif %}
+                            {% if forum.is_announcement %}<span class="announcement-badge">Announcement</span>{% endif %}
+                        </a>
+                        <div class="forum-meta">
+                            <span><i class="fas fa-comments"></i> {{ forum.thread_count }} threads</span>
+                            <span><i class="fas fa-reply"></i> {{ forum.post_count }} posts</span>
+                            {% if forum.last_post %}
+                            <span><i class="fas fa-clock"></i> Last activity {{ forum.last_post.created_at.strftime('%Y-%m-%d %H:%M') }}</span>
+                            {% endif %}
+                        </div>
+                        <div class="forum-description">{{ forum.description }}</div>
+                        
+                        {% if forum.recent_threads %}
+                        <div class="recent-threads">
+                            <strong>Recent:</strong>
+                            {% for thread in forum.recent_threads %}
+                            <div class="recent-thread">
+                                <a href="{{ url_for('forum.view_thread', thread_id=thread.id) }}">{{ thread.title }}</a>
+                                <span class="text-muted">by {{ thread.user.username }}</span>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                    <div class="forum-stats">
+                        <div class="thread-count">{{ forum.thread_count }}</div>
+                        <div class="text-muted">threads</div>
+                        {% if forum.last_post %}
+                        <div class="last-activity">
+                            <div>{{ forum.last_post.user.username }}</div>
+                            <div>{{ forum.last_post.created_at.strftime('%m/%d %H:%M') }}</div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="fas fa-comments"></i>
+            <h4>No Forums Yet</h4>
+            <p>Be the first to create a forum in this category!</p>
+            {% if current_user.is_authenticated and category.can_post %}
+            <a href="{{ url_for('forum.create_forum', category_id=category.id) }}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Create Forum
+            </a>
+            {% endif %}
+        </div>
+        {% endif %}
+
+    {% else %}
+        <!-- Show all categories -->
+        <div class="category-grid">
+            {% for cat in categories %}
+            <a href="{{ url_for('forum.view_category', category_id=cat.id) }}" class="category-card">
+                <div class="category-icon">
+                    <i class="fas fa-{{ cat.icon or 'comments' }}"></i>
+                </div>
+                <div class="category-name">{{ cat.name }}</div>
+                <div class="category-description">{{ cat.description or 'No description available' }}</div>
+                <div class="category-stats">
+                    <div class="stat-item">
+                        <i class="fas fa-comments"></i>
+                        <span>{{ cat.forum_count|length }} forums</span>
+                    </div>
+                    <div class="stat-item">
+                        <i class="fas fa-eye"></i>
+                        <span>{{ 'Public' if not cat.is_private else 'Private' }}</span>
+                    </div>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+
+        <!-- Recent Activity -->
+        {% if latest_posts %}
+        <div class="mt-5">
+            <h4><i class="fas fa-clock"></i> Recent Activity</h4>
+            <div class="forum-list">
+                {% for post, thread, user in latest_posts %}
+                <div class="forum-item">
+                    <div class="forum-main">
+                        <div class="forum-info">
+                            <a href="{{ url_for('forum.view_thread', thread_id=thread.id) }}" class="forum-title">
+                                {{ thread.title }}
+                            </a>
+                            <div class="forum-meta">
+                                <span><i class="fas fa-user"></i> {{ user.username }}</span>
+                                <span><i class="fas fa-comments"></i> {{ thread.forum.category.name }} / {{ thread.forum.title }}</span>
+                                <span><i class="fas fa-clock"></i> {{ post.created_at.strftime('%Y-%m-%d %H:%M') }}</span>
+                            </div>
+                            <div class="forum-description">{{ post.content[:200] }}{% if post.content|length > 200 %}...{% endif %}</div>
+                        </div>
+                        <div class="forum-stats">
+                            <div class="text-muted">
+                                <i class="fas fa-reply"></i> {{ thread.reply_count }} replies
+                            </div>
+                            <div class="text-muted">
+                                <i class="fas fa-eye"></i> {{ thread.view_count }} views
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    {% endif %}
+
+    <!-- Forum Statistics -->
+    <div class="row mt-5">
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h3 class="text-primary">{{ total_threads }}</h3>
+                    <p class="text-muted">Total Threads</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h3 class="text-success">{{ total_posts }}</h3>
+                    <p class="text-muted">Total Posts</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h3 class="text-info">{{ total_users }}</h3>
+                    <p class="text-muted">Active Users</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h3 class="text-warning">{{ categories|length }}</h3>
+                    <p class="text-muted">Categories</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Auto-refresh recent activity every 30 seconds
+setInterval(function() {
+    // In production, this would fetch new data via AJAX
+    console.log('Refreshing forum activity...');
+}, 30000);
+
+// Search suggestions
+document.addEventListener('DOMContentLoaded', function() {
+    const searchInput = document.querySelector('input[name="q"]');
+    if (searchInput) {
+        searchInput.addEventListener('input', function() {
+            const query = this.value.trim();
+            if (query.length > 2) {
+                // In production, this would show search suggestions
+                console.log('Searching for:', query);
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

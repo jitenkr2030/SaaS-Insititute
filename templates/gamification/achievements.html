@@ -1,0 +1,604 @@
+{% extends "base.html" %}
+
+{% block title %}Achievements - Gamification{% endblock %}
+
+{% block extra_css %}
+<style>
+.achievements-header {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    color: white;
+    border-radius: 12px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+    text-align: center;
+}
+
+.achievements-title {
+    font-size: 2.5rem;
+    font-weight: bold;
+    margin-bottom: 0.5rem;
+}
+
+.achievements-subtitle {
+    opacity: 0.9;
+    font-size: 1.2rem;
+}
+
+.user-stats {
+    background: white;
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    margin-bottom: 2rem;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1.5rem;
+}
+
+.stat-card {
+    text-align: center;
+    padding: 1.5rem;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 12px;
+    transition: transform 0.2s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-2px);
+}
+
+.stat-value {
+    font-size: 2.5rem;
+    font-weight: bold;
+    margin-bottom: 0.5rem;
+}
+
+.stat-label {
+    font-size: 0.9rem;
+    opacity: 0.9;
+}
+
+.achievements-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.achievement-card {
+    background: white;
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.achievement-card.earned {
+    border-left: 4px solid #28a745;
+}
+
+.achievement-card.locked {
+    opacity: 0.7;
+    border-left: 4px solid #6c757d;
+}
+
+.achievement-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+}
+
+.achievement-badge {
+    width: 80px;
+    height: 80px;
+    margin: 0 auto 1rem;
+    background: linear-gradient(135deg, #ffc107 0%, #ff6b6b 100%);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 2rem;
+    position: relative;
+}
+
+.achievement-card.earned .achievement-badge {
+    background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+    animation: achievementUnlock 0.6s ease-out;
+}
+
+.achievement-card.locked .achievement-badge {
+    background: #6c757d;
+}
+
+.achievement-icon {
+    font-size: 2rem;
+}
+
+.achievement-name {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #2c3e50;
+    margin-bottom: 0.5rem;
+    text-align: center;
+}
+
+.achievement-description {
+    color: #6c757d;
+    font-size: 0.9rem;
+    text-align: center;
+    margin-bottom: 1rem;
+    line-height: 1.4;
+}
+
+.achievement-points {
+    text-align: center;
+    font-weight: 600;
+    color: #ffc107;
+    font-size: 0.9rem;
+}
+
+.achievement-date {
+    text-align: center;
+    font-size: 0.8rem;
+    color: #6c757d;
+    margin-top: 0.5rem;
+}
+
+.progress-ring {
+    width: 60px;
+    height: 60px;
+    margin: 0 auto 1rem;
+}
+
+.progress-ring-circle {
+    transition: stroke-dashoffset 0.35s;
+    transform: rotate(-90deg);
+    transform-origin: 50% 50%;
+}
+
+.achievement-progress {
+    text-align: center;
+    font-size: 0.85rem;
+    color: #6c757d;
+    margin-bottom: 0.5rem;
+}
+
+.filter-tabs {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 2rem;
+    border-bottom: 2px solid #f1f3f4;
+}
+
+.filter-tab {
+    padding: 0.75rem 1.5rem;
+    background: none;
+    border: none;
+    color: #6c757d;
+    font-weight: 500;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s ease;
+}
+
+.filter-tab:hover {
+    color: #007bff;
+}
+
+.filter-tab.active {
+    color: #007bff;
+    border-bottom-color: #007bff;
+}
+
+.category-filter {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 2rem;
+}
+
+.category-chip {
+    padding: 0.5rem 1rem;
+    background: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.category-chip:hover {
+    background: #e9ecef;
+}
+
+.category-chip.active {
+    background: #007bff;
+    color: white;
+    border-color: #007bff;
+}
+
+.achievement-details {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid #f1f3f4;
+}
+
+.achievement-criteria {
+    font-size: 0.85rem;
+    color: #6c757d;
+    margin-bottom: 0.5rem;
+}
+
+.achievement-rarity {
+    display: inline-block;
+    padding: 0.25rem 0.75rem;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+}
+
+.rarity-common {
+    background: #6c757d;
+    color: white;
+}
+
+.rarity-rare {
+    background: #17a2b8;
+    color: white;
+}
+
+.rarity-epic {
+    background: #6f42c1;
+    color: white;
+}
+
+.rarity-legendary {
+    background: linear-gradient(135deg, #ffc107 0%, #ff6b6b 100%);
+    color: white;
+}
+
+.empty-achievements {
+    text-align: center;
+    padding: 3rem;
+    color: #6c757d;
+}
+
+.empty-achievements i {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+    opacity: 0.3;
+}
+
+@keyframes achievementUnlock {
+    0% {
+        transform: scale(0.8) rotate(-10deg);
+        opacity: 0;
+    }
+    50% {
+        transform: scale(1.1) rotate(5deg);
+    }
+    100% {
+        transform: scale(1) rotate(0deg);
+        opacity: 1;
+    }
+}
+
+.share-achievement {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    background: #007bff;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.share-achievement:hover {
+    background: #0056b3;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Header -->
+    <div class="achievements-header">
+        <div class="achievements-title">
+            <i class="fas fa-trophy"></i> Achievements
+        </div>
+        <div class="achievements-subtitle">
+            Unlock badges and earn rewards as you learn
+        </div>
+    </div>
+
+    <!-- User Stats -->
+    <div class="user-stats">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-value">{{ stats.points.points }}</div>
+                <div class="stat-label">Total Points</div>
+            </div>
+            <div class="stat-card" style="background: linear-gradient(135deg, #28a745 0%, #20c997 100%);">
+                <div class="stat-value">{{ stats.points.level }}</div>
+                <div class="stat-label">Current Level</div>
+            </div>
+            <div class="stat-card" style="background: linear-gradient(135deg, #ffc107 0%, #ff6b6b 100%);">
+                <div class="stat-value">{{ stats.achievement_count }}</div>
+                <div class="stat-label">Achievements</div>
+            </div>
+            <div class="stat-card" style="background: linear-gradient(135deg, #17a2b8 0%, #6f42c1 100%);">
+                <div class="stat-value">{{ stats.points.current_streak }}</div>
+                <div class="stat-label">Day Streak</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Experience Progress -->
+    <div class="user-stats mb-4">
+        <h5><i class="fas fa-chart-line"></i> Level Progress</h5>
+        <div class="progress" style="height: 25px;">
+            <div class="progress-bar bg-success" role="progressbar" 
+                 style="width: {{ (stats.points.experience_points / stats.points.experience_to_next_level * 100)|round(1) }}%"
+                 aria-valuenow="{{ stats.points.experience_points }}" 
+                 aria-valuemin="0" 
+                 aria-valuemax="{{ stats.points.experience_to_next_level }}">
+                {{ stats.points.experience_points }} / {{ stats.points.experience_to_next_level }} XP
+            </div>
+        </div>
+        <small class="text-muted">{{ stats.points.experience_to_next_level - stats.points.experience_points }} XP to next level</small>
+    </div>
+
+    <!-- Filters -->
+    <div class="filter-tabs">
+        <button class="filter-tab active" onclick="filterAchievements('all')">
+            All Achievements
+        </button>
+        <button class="filter-tab" onclick="filterAchievements('earned')">
+            Earned ({{ stats.achievement_count }})
+        </button>
+        <button class="filter-tab" onclick="filterAchievements('locked')">
+            Locked
+        </button>
+        <button class="filter-tab" onclick="filterAchievements('recent')">
+            Recently Earned
+        </button>
+    </div>
+
+    <!-- Category Filter -->
+    <div class="category-filter">
+        <div class="category-chip active" onclick="filterByCategory('all')">All Categories</div>
+        <div class="category-chip" onclick="filterByCategory('course_completion')">Course Completion</div>
+        <div class="category-chip" onclick="filterByCategory('quiz_score')">Quiz Performance</div>
+        <div class="category-chip" onclick="filterByCategory('streak')">Learning Streaks</div>
+        <div class="category-chip" onclick="filterByCategory('engagement')">Engagement</div>
+        <div class="category-chip" onclick="filterByCategory('milestone')">Milestones</div>
+    </div>
+
+    <!-- Achievements Grid -->
+    <div class="achievements-grid" id="achievementsGrid">
+        {% for achievement in achievements %}
+        <div class="achievement-card {{ 'earned' if achievement.earned_at else 'locked' }}" 
+             data-category="{{ achievement.achievement_type }}"
+             data-status="{{ 'earned' if achievement.earned_at else 'locked' }}"
+             data-date="{{ achievement.earned_at or '' }}">
+            
+            <div class="achievement-badge badge-{{ achievement.badge_color or 'primary' }}">
+                <i class="fas fa-{{ achievement.icon or 'trophy' }} achievement-icon"></i>
+            </div>
+            
+            <div class="achievement-name">{{ achievement.name }}</div>
+            <div class="achievement-description">{{ achievement.description }}</div>
+            
+            {% if achievement.points > 0 %}
+            <div class="achievement-points">
+                <i class="fas fa-star"></i> {{ achievement.points }} points
+            </div>
+            {% endif %}
+            
+            {% if achievement.earned_at %}
+            <div class="achievement-date">
+                <i class="fas fa-calendar"></i> Earned {{ achievement.earned_at.strftime('%B %d, %Y') }}
+            </div>
+            
+            <div class="achievement-details">
+                <button class="share-achievement" onclick="shareAchievement({{ achievement.id }})">
+                    <i class="fas fa-share-alt"></i> Share
+                </button>
+            </div>
+            {% else %}
+            <div class="achievement-progress">
+                <div class="progress-ring">
+                    <svg width="60" height="60">
+                        <circle class="progress-ring-circle" 
+                                stroke="#e9ecef" 
+                                stroke-width="4" 
+                                fill="transparent" 
+                                r="26" 
+                                cx="30" 
+                                cy="30"/>
+                        <circle class="progress-ring-circle" 
+                                stroke="#007bff" 
+                                stroke-width="4" 
+                                fill="transparent" 
+                                r="26" 
+                                cx="30" 
+                                cy="30"
+                                stroke-dasharray="163.36"
+                                stroke-dashoffset="81.68"/>
+                    </svg>
+                </div>
+                <div>50% Complete</div>
+            </div>
+            {% endif %}
+            
+            <div class="achievement-details">
+                <div class="achievement-criteria">
+                    <i class="fas fa-info-circle"></i> 
+                    {{ achievement.criteria or 'Keep learning to unlock this achievement!' }}
+                </div>
+                
+                {% if achievement.achievement_type %}
+                <div class="achievement-rarity rarity-{{ 'common' if achievement.points < 50 else 'rare' if achievement.points < 100 else 'epic' if achievement.points < 200 else 'legendary' }}">
+                    {{ 'Common' if achievement.points < 50 else 'Rare' if achievement.points < 100 else 'Epic' if achievement.points < 200 else 'Legendary' }}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Empty State -->
+    {% if not achievements %}
+    <div class="empty-achievements">
+        <i class="fas fa-trophy"></i>
+        <h4>No Achievements Available</h4>
+        <p>Start learning to unlock amazing achievements!</p>
+        <a href="{{ url_for('course.list_courses') }}" class="btn btn-primary">
+            <i class="fas fa-graduation-cap"></i> Browse Courses
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let currentFilter = 'all';
+let currentCategory = 'all';
+
+function filterAchievements(filter) {
+    currentFilter = filter;
+    
+    // Update tab states
+    document.querySelectorAll('.filter-tab').forEach(tab => {
+        tab.classList.remove('active');
+    });
+    event.target.classList.add('active');
+    
+    // Filter achievements
+    const cards = document.querySelectorAll('.achievement-card');
+    cards.forEach(card => {
+        const status = card.dataset.status;
+        const date = card.dataset.date;
+        
+        let show = false;
+        
+        switch(filter) {
+            case 'all':
+                show = true;
+                break;
+            case 'earned':
+                show = status === 'earned';
+                break;
+            case 'locked':
+                show = status === 'locked';
+                break;
+            case 'recent':
+                // Show achievements earned in the last 30 days
+                if (date) {
+                    const earnedDate = new Date(date);
+                    const thirtyDaysAgo = new Date();
+                    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+                    show = earnedDate > thirtyDaysAgo;
+                }
+                break;
+        }
+        
+        card.style.display = show ? 'block' : 'none';
+    });
+    
+    // Apply category filter if active
+    if (currentCategory !== 'all') {
+        filterByCategory(currentCategory);
+    }
+}
+
+function filterByCategory(category) {
+    currentCategory = category;
+    
+    // Update chip states
+    document.querySelectorAll('.category-chip').forEach(chip => {
+        chip.classList.remove('active');
+    });
+    event.target.classList.add('active');
+    
+    // Filter achievements
+    const cards = document.querySelectorAll('.achievement-card');
+    cards.forEach(card => {
+        const cardCategory = card.dataset.category;
+        const matchesCategory = category === 'all' || cardCategory === category;
+        const matchesFilter = currentFilter === 'all' || 
+                             (currentFilter === 'earned' && card.dataset.status === 'earned') ||
+                             (currentFilter === 'locked' && card.dataset.status === 'locked');
+        
+        card.style.display = matchesCategory && matchesFilter ? 'block' : 'none';
+    });
+}
+
+function shareAchievement(achievementId) {
+    // In production, this would open a share dialog
+    if (navigator.share) {
+        navigator.share({
+            title: 'Check out my achievement!',
+            text: 'I just unlocked a new achievement on my learning journey!',
+            url: window.location.href
+        });
+    } else {
+        // Fallback - copy to clipboard
+        const dummy = document.createElement('input');
+        document.body.appendChild(dummy);
+        dummy.value = window.location.href;
+        dummy.select();
+        document.execCommand('copy');
+        document.body.removeChild(dummy);
+        
+        // Show notification
+        showNotification('Link copied to clipboard!', 'success');
+    }
+}
+
+function showNotification(message, type) {
+    // Create notification element
+    const notification = document.createElement('div');
+    notification.className = `alert alert-${type} position-fixed top-0 end-0 m-3`;
+    notification.style.zIndex = '9999';
+    notification.textContent = message;
+    
+    document.body.appendChild(notification);
+    
+    // Remove after 3 seconds
+    setTimeout(() => {
+        notification.remove();
+    }, 3000);
+}
+
+// Animate achievements on page load
+document.addEventListener('DOMContentLoaded', function() {
+    const earnedCards = document.querySelectorAll('.achievement-card.earned');
+    earnedCards.forEach((card, index) => {
+        setTimeout(() => {
+            card.style.animation = 'achievementUnlock 0.6s ease-out';
+        }, index * 100);
+    });
+});
+
+// Initialize tooltips
+document.addEventListener('DOMContentLoaded', function() {
+    const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+    tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl);
+    });
+});
+</script>
+{% endblock %}
