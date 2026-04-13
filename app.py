@@ -70,6 +70,10 @@ def create_app():
     from routes.assignment import assignment_bp
     from routes.notification import notification_bp
     from routes.search import search_bp
+    from routes.analytics import analytics
+    from routes.live_session import live_session
+    from routes.forum import forum
+    from routes.language import language
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(dash_bp)
@@ -85,6 +89,10 @@ def create_app():
     app.register_blueprint(assignment_bp)
     app.register_blueprint(notification_bp)
     app.register_blueprint(search_bp)
+    app.register_blueprint(analytics)
+    app.register_blueprint(live_session)
+    app.register_blueprint(forum)
+    app.register_blueprint(language)
     
     @app.route("/")
     def home():

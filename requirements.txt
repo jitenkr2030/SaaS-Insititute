@@ -12,3 +12,11 @@ email-validator
 whoosh
 flask-whooshee
 python-magic
+matplotlib
+seaborn
+pandas
+numpy
+psutil
+geoip2
+redis
+celery

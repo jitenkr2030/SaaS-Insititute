@@ -1,7 +1,8 @@
 from flask_wtf import FlaskForm
-from wtforms import StringField, PasswordField, TextAreaField, SelectField, URLField, TelField, ValidationError, FileField, IntegerField, DateTimeField, BooleanField, RadioField
+from wtforms import StringField, PasswordField, TextAreaField, SelectField, URLField, TelField, ValidationError, FileField, IntegerField, DateTimeField, BooleanField, RadioField, DateField, TimeField
 from wtforms.validators import DataRequired, Email, EqualTo, Length, Optional, URL, NumberRange
 from models.user import User
+from datetime import datetime
 
 class LoginForm(FlaskForm):
     email = StringField('Email', validators=[DataRequired(), Email()])
@@ -108,3 +109,97 @@ class SearchForm(FlaskForm):
         ('lessons', 'Lessons'),
         ('modules', 'Modules')
     ], default='all')
+
+# Live Session Forms
+class LiveSessionForm(FlaskForm):
+    title = StringField('Session Title', validators=[DataRequired(), Length(min=3, max=200)])
+    description = TextAreaField('Description', validators=[Optional(), Length(max=1000)])
+    start_date = DateField('Start Date', validators=[DataRequired()])
+    start_time = TimeField('Start Time', validators=[DataRequired()])
+    duration_minutes = IntegerField('Duration (minutes)', validators=[
+        DataRequired(), NumberRange(min=15, max=480)
+    ], default=60)
+    max_participants = IntegerField('Max Participants', validators=[
+        DataRequired(), NumberRange(min=2, max=500)
+    ], default=50)
+    password = StringField('Session Password (optional)', validators=[Optional(), Length(max=50)])
+    
+    # Session settings
+    is_recorded = BooleanField('Record Session', default=False)
+    allow_chat = BooleanField('Allow Chat', default=True)
+    allow_screen_share = BooleanField('Allow Screen Sharing', default=True)
+    require_moderation = BooleanField('Require Moderation', default=False)
+    
+    def validate_start_date(self, field):
+        if field.data < datetime.now().date():
+            raise ValidationError('Start date cannot be in the past')
+    
+    def validate_start_time(self, field):
+        if self.start_date.data == datetime.now().date():
+            if field.data <= datetime.now().time():
+                raise ValidationError('Start time cannot be in the past')
+
+# Forum Forms
+class ForumCategoryForm(FlaskForm):
+    name = StringField('Category Name', validators=[DataRequired(), Length(min=3, max=100)])
+    description = TextAreaField('Description', validators=[Optional(), Length(max=500)])
+    color = StringField('Color', validators=[Optional()], default='#007bff')
+    icon = StringField('Icon', validators=[Optional()], default='comments')
+    course_id = IntegerField('Course (optional)', validators=[Optional()])
+    is_private = BooleanField('Private Category', default=False)
+    can_post = BooleanField('Allow Creating Threads', default=True)
+    can_reply = BooleanField('Allow Replying', default=True)
+    require_moderation = BooleanField('Require Moderation', default=False)
+
+class ForumForm(FlaskForm):
+    title = StringField('Forum Title', validators=[DataRequired(), Length(min=3, max=200)])
+    description = TextAreaField('Description', validators=[Optional(), Length(max=1000)])
+    is_pinned = BooleanField('Pin Forum', default=False)
+    is_announcement = BooleanField('Announcement Forum', default=False)
+
+class ThreadForm(FlaskForm):
+    title = StringField('Thread Title', validators=[DataRequired(), Length(min=3, max=200)])
+    content = TextAreaField('Content', validators=[DataRequired(), Length(min=10, max=10000)])
+    tags = StringField('Tags (comma-separated)', validators=[Optional()], 
+                      description='Separate tags with commas')
+    is_pinned = BooleanField('Pin Thread', default=False)
+
+class PostForm(FlaskForm):
+    content = TextAreaField('Reply', validators=[DataRequired(), Length(min=1, max=10000)])
+
+# Language Forms
+class LanguageForm(FlaskForm):
+    code = StringField('Language Code', validators=[DataRequired(), Length(min=2, max=10)])
+    name = StringField('Language Name', validators=[DataRequired(), Length(min=2, max=100)])
+    native_name = StringField('Native Name', validators=[DataRequired(), Length(min=2, max=100)])
+    is_active = BooleanField('Active', default=True)
+    is_default = BooleanField('Default Language', default=False)
+    is_rtl = BooleanField('Right-to-Left', default=False)
+    flag_icon = StringField('Flag Icon', validators=[Optional()])
+    sort_order = IntegerField('Sort Order', validators=[Optional()], default=0)
+
+class TranslationForm(FlaskForm):
+    key = StringField('Translation Key', validators=[DataRequired(), Length(min=1, max=200)])
+    value = TextAreaField('Translation', validators=[DataRequired(), Length(max=10000)])
+    context = SelectField('Context', choices=[], validators=[Optional()])
+    plural_form = IntegerField('Plural Form', validators=[Optional()], default=0)
+    is_active = BooleanField('Active', default=True)
+    is_verified = BooleanField('Verified', default=False)
+    notes = TextAreaField('Notes', validators=[Optional(), Length(max=500)])
+
+class ContentTranslationForm(FlaskForm):
+    language_id = SelectField('Target Language', choices=[], validators=[DataRequired()])
+    content_type = SelectField('Content Type', choices=[
+        ('course', 'Course'),
+        ('lesson', 'Lesson'),
+        ('quiz', 'Quiz'),
+        ('assignment', 'Assignment')
+    ], validators=[DataRequired()])
+    content_id = IntegerField('Content ID', validators=[DataRequired()])
+    field_name = StringField('Field Name', validators=[DataRequired()])
+    original_text = TextAreaField('Original Text', validators=[DataRequired()])
+    translation_method = SelectField('Translation Method', choices=[
+        ('manual', 'Manual'),
+        ('auto', 'Automatic'),
+        ('hybrid', 'Hybrid')
+    ], default='manual')
